@@ -59,7 +59,7 @@ export default defineConfig({
     ],
     outline: { level: [2, 3] },
     search: { provider: 'local' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/josbeir/exa-php' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/josbeir/exa-php-sdk' }],
     footer: { message: 'A community SDK for the Exa API.' },
   },
 })

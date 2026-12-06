@@ -1,5 +1,5 @@
 {
-    "name": "josbeir/exa-php",
+    "name": "josbeir/exa-php-sdk",
     "description": "A framework-agnostic PHP SDK for the Exa API",
     "type": "library",
     "license": "MIT",

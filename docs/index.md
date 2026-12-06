@@ -16,7 +16,7 @@ hero:
       link: /quickstart
     - theme: alt
       text: View on GitHub
-      link: https://github.com/josbeir/exa-php
+      link: https://github.com/josbeir/exa-php-sdk
 features:
   - title: Search the web
     icon: >-
