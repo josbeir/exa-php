@@ -79,6 +79,7 @@ jobs:
           path: build/
       - name: Upload line coverage to Codecov
         if: github.repository == 'josbeir/exa-php' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
