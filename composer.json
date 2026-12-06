@@ -20,6 +20,7 @@
         "symfony/http-client": "^7.4.24 || ^8.1.12"
     },
     "suggest": {
+        "cakephp/http": "Provides a PSR-18 client and PSR-17 factories.",
         "guzzlehttp/guzzle": "Provides a PSR-18 client and PSR-17 factories.",
         "nyholm/psr7": "Provides PSR-17 factories for Symfony HTTP Client or any other PSR-18 client.",
         "symfony/http-client": "Provides a PSR-18 client and streaming support. Install a PSR-17 factory implementation as well."
