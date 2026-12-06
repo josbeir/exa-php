@@ -51,7 +51,24 @@ jobs:
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction
       - run: composer coverage
-      - run: composer coverage:branch
+      - name: Report branch coverage
+        run: |
+          # Xdebug's branch collector can crash while instrumenting iterators.
+          # Retry in reverse order and keep the line coverage gate independent.
+          for order in default reverse; do
+            if composer coverage:branch -- --order-by="$order"; then
+              cat build/branches.txt
+              exit 0
+            else
+              status=$?
+            fi
+            if [ "$status" -ne 139 ]; then
+              exit "$status"
+            fi
+            echo "::warning::Xdebug branch coverage crashed with test order $order (exit 139)."
+          done
+          rm -f build/branches.txt
+          echo 'Branch coverage was unavailable because the Xdebug collector crashed twice. See [Xdebug issue #2252](https://bugs.xdebug.org/view.php?id=2252).' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
