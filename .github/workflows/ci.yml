@@ -89,7 +89,7 @@ jobs:
       - run: composer coverage
       - name: Report branch coverage
         run: |
-          # Xdebug's branch collector can crash while instrumenting iterators.
+          # Xdebug's branch collector can abort or segfault while instrumenting iterators.
           # Retry in reverse order and keep the line coverage gate independent.
           for order in default reverse; do
             if composer coverage:branch -- --order-by="$order"; then
@@ -98,10 +98,10 @@ jobs:
             else
               status=$?
             fi
-            if [ "$status" -ne 139 ]; then
+            if [ "$status" -ne 134 ] && [ "$status" -ne 139 ]; then
               exit "$status"
             fi
-            echo "::warning::Xdebug branch coverage crashed with test order $order (exit 139)."
+            echo "::warning::Xdebug branch coverage crashed with test order $order (exit $status)."
           done
           rm -f build/branches.txt
           echo 'Branch coverage was unavailable because the Xdebug collector crashed twice. See [Xdebug issue #2252](https://bugs.xdebug.org/view.php?id=2252).' >> "$GITHUB_STEP_SUMMARY"
