@@ -23,4 +23,4 @@ Use `trigger()` to run a monitor immediately, and `runs->list()` to inspect its 
 
 ## Agent Monitors beta
 
-Use `$exa->agent->monitors` to track named fields for known entities. Calling this beta resource adds the Agent Monitors preview header. Use `entities` to add or list tracked entities, `changes` to read updates, and `backtests` to evaluate a past news window. Pass an `idempotencyKey` to reuse a monitor creation request after a retry. See the [pinned JavaScript Agent Monitors guide](https://github.com/exa-labs/exa-js/tree/v2.30.0#agent-monitors-beta).
+Use `$exa->agent->monitors` to track named fields for known entities. Calling this beta resource adds the Agent Monitors preview header. Use `entities` to add or list tracked entities, `changes` to read updates, and `backtests` to evaluate a past news window. Pass an `idempotencyKey` to reuse a monitor creation request after a retry. See Exa’s [Agent Monitors example](https://github.com/exa-labs/exa-js#agent-monitors-beta).

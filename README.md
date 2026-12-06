@@ -1,6 +1,20 @@
 # Exa PHP SDK
 
-Search the web, retrieve page contents, and get answers with citations from PHP 8.4+. This community SDK follows the current API surface in [exa-js 2.30.0](https://github.com/exa-labs/exa-js/tree/v2.30.0).
+![Packagist: unpublished](https://img.shields.io/badge/Packagist-unpublished-lightgrey?logo=packagist)
+[![Mago checked](https://img.shields.io/badge/Mago-checked-2e8540)](https://github.com/josbeir/exa-php/actions/workflows/ci.yml)
+[![Codecov](https://codecov.io/gh/josbeir/exa-php/graph/badge.svg?branch=main)](https://app.codecov.io/gh/josbeir/exa-php)
+[![Quality gates](https://github.com/josbeir/exa-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/josbeir/exa-php/actions/workflows/ci.yml)
+
+Search the web, retrieve page contents, and get answers with citations from PHP 8.4+. This is a community SDK for the [Exa API](https://exa.ai/docs).
+
+## Features
+
+- Search with filters, highlights, and structured output, or extract text and summaries from known URLs. [Search](docs/search.md) · [Contents](docs/contents.md)
+- Get answers with citations, stream Search and Answer responses, and follow live Agent events. [Answer](docs/answer.md) · [Streaming](docs/transport.md#stream-and-close-a-response)
+- Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](docs/agent.md) · [Monitors](docs/monitors.md)
+- Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](docs/tools.md)
+- Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](docs/transport.md)
+- Run concurrent requests through a custom async transport adapter in your application's event loop. [Async I/O and streaming](docs/transport.md#stream-and-close-a-response)
 
 ## Install
 

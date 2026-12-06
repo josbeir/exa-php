@@ -37,6 +37,9 @@ jobs:
   coverage:
     name: Line and branch coverage
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     env:
       XDEBUG_MODE: coverage
       EXA_REQUIRE_LOOPBACK: '1'
@@ -74,3 +77,11 @@ jobs:
         with:
           name: php-coverage
           path: build/
+      - name: Upload line coverage to Codecov
+        if: github.repository == 'josbeir/exa-php' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: build/clover.xml
+          disable_search: true
+          fail_ci_if_error: true

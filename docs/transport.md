@@ -31,4 +31,4 @@ Use `RequestOptions` to add body fields, headers, and query parameters or overri
 
 Call `list()` for one page and pass `nextCursor` to continue. Call `listAll()` to fetch pages as needed or `getAll()` to collect them.
 
-Catch `ExaException` to read the HTTP status, server error code, and request ID. `TimeoutException`, `CancelledException`, and `ProtocolException` identify specific failures. During streaming, an error can arrive after earlier chunks have been yielded. See Exa’s [error codes](https://exa.ai/docs/admin/error-codes) and [SDK request options](https://github.com/exa-labs/exa-js/tree/v2.30.0#request-options).
+Catch `ExaException` to read the HTTP status, server error code, and request ID. `TimeoutException`, `CancelledException`, and `ProtocolException` identify specific failures. During streaming, an error can arrive after earlier chunks have been yielded. See Exa’s [error codes](https://exa.ai/docs/admin/error-codes).

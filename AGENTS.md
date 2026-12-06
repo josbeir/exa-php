@@ -3,7 +3,7 @@
 ## Compatibility
 
 - Target PHP 8.4 and later. Use `declare(strict_types=1)` in PHP source and tests.
-- Use `exa-js` v2.30.0 as the compatibility baseline. Before changing an endpoint, check the pinned SDK behavior and the matching Exa API reference. Record deliberate PHP differences in the relevant guide and test them. [Pinned SDK](https://github.com/exa-labs/exa-js/tree/v2.30.0), [Exa documentation index](https://exa.ai/docs/llms.txt)
+- Before changing an endpoint, check the matching Exa API reference and the PHP SDK's existing behavior. Consult Exa's JavaScript SDK for examples where useful. Document and test changes to the PHP SDK's public behavior. [Exa documentation index](https://exa.ai/docs/llms.txt), [JavaScript SDK](https://github.com/exa-labs/exa-js)
 - Treat public method signatures, named argument names, response properties, and exception types as part of the SDK contract.
 
 ## Directories and namespaces
@@ -60,6 +60,6 @@ docs/
 ## Documentation
 
 - Keep the root README short and use `docs/README.md` as the guide index. Follow Exa’s direct, task-oriented style. Lead with the task and show a small, runnable PHP example. Describe this SDK as a community PHP port. [Exa SDK Quickstart](https://exa.ai/docs/sdks/quickstart)
-- Link to the official endpoint or concept page for API fields, limits, and server defaults. Explain PHP-specific behavior locally. Use the pinned upstream SDK reference for behavior without a dedicated Exa page.
+- Link to the official endpoint or concept page for API fields, limits, and server defaults. Explain PHP-specific behavior locally. Link to a relevant official SDK example when it provides context for a feature without a dedicated Exa page.
 - Write PHPDoc for public classes, interfaces, methods, and option and result properties. Explain semantics, units, defaults, and exceptions where relevant. Use PHPDoc for generic types, list items, and array shapes that native signatures cannot express. Mark internal symbols `@internal`.
 - Update documentation and examples in the same change as the public behavior. Check internal Markdown links and PHP example syntax in CI. Run the quickstart and streaming examples against fixtures.
