@@ -8,7 +8,7 @@
 <h1 align="center">Exa PHP SDK</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Packagist-unpublished-lightgrey?logo=packagist" alt="Packagist: unpublished" />
+  <a href="https://packagist.org/packages/josbeir/exa-php-sdk"><img src="https://img.shields.io/packagist/v/josbeir/exa-php-sdk?logo=packagist&amp;label=Packagist" alt="Packagist version" /></a>
   <a href="https://github.com/josbeir/exa-php-sdk/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/Mago-checked-2e8540" alt="Mago checked" /></a>
   <a href="https://app.codecov.io/gh/josbeir/exa-php-sdk"><img src="https://codecov.io/gh/josbeir/exa-php-sdk/graph/badge.svg?branch=main" alt="Codecov" /></a>
   <a href="https://github.com/josbeir/exa-php-sdk/actions/workflows/ci.yml"><img src="https://github.com/josbeir/exa-php-sdk/actions/workflows/ci.yml/badge.svg?branch=main" alt="Quality gates" /></a>
@@ -27,7 +27,7 @@ Search the web, retrieve page contents, and get answers with citations from PHP 
 
 ## Install
 
-Once the first release is available on Packagist, install it with Composer.
+Install the SDK with Composer.
 
 ```bash
 composer require josbeir/exa-php-sdk

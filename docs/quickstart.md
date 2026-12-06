@@ -4,7 +4,7 @@ Install Exa PHP, pass in an API key, and print the links and excerpts from a sea
 
 ## 1. Install the package
 
-You need PHP 8.4 or later and Composer. Once the first release is available on Packagist, run this from your project directory.
+You need PHP 8.4 or later and Composer. Run this from your project directory.
 
 ```bash
 composer require josbeir/exa-php-sdk
