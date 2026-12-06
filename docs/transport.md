@@ -4,7 +4,7 @@ Start with `new Exa($key)` to discover an installed PSR-18 client and PSR-17 fac
 
 ## Set client defaults
 
-Use `ClientOptions` to set a base URL, a default timeout, or a warning handler.
+Use `ClientOptions` to set a base URL, a default SDK deadline, or a warning handler.
 
 ```php
 <?php
@@ -68,7 +68,7 @@ $response = $exa->search('Municipal climate adaptation plans', request: new Requ
 
 | Option | Effect |
 | --- | --- |
-| `timeoutMs` | Overrides the client timeout for this call |
+| `timeoutMs` | Overrides the SDK deadline for this call |
 | `cancellation` | Shares a `Cancellation` signal with the transport |
 | `body` | Merges fields into the JSON body for methods that send one |
 | `query` | Overrides query parameters. `null` removes a parameter |
@@ -109,7 +109,7 @@ if ($page->hasMore && $page->nextCursor !== null) {
 }
 ```
 
-Where available, `listAll()` yields items and fetches additional pages on demand. `getAll()` collects all items into one array. Some list endpoints accept filters such as `status` or `since`. Check the matching [Exa API reference](https://exa.ai/docs/reference/search).
+Where available, `listAll()` yields items and fetches additional pages on demand. `getAll()` collects all items into one array. A malformed page raises `ProtocolException`. Continuing to the next page also requires a usable cursor when `hasMore` is true. Some list endpoints accept filters such as `status` or `since`. [List Agent runs reference](https://exa.ai/docs/reference/agent-api/list-runs)
 
 ## Make a raw request
 

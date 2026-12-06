@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Exa\Internal;
 
 use Exa\Exception\ExaException;
+use Exa\Exception\ProtocolException;
 use Exa\Search\SearchChunk;
 use Exa\Search\SearchResponse;
 use Exa\Search\SearchResult;
@@ -43,9 +44,12 @@ final class SearchStream
         if (str_contains($contentType, '/json') || str_contains($contentType, '+json')) {
             $payload = Wire::decodeObject($api->read($response));
             $api->warnings($payload, 'POST', $path, $id);
-            $results = Wire::objects($payload->results ?? null);
+            $results = $path === '/search'
+                ? Wire::requiredObjects($payload->results ?? null, 'results')
+                : Wire::objects($payload->results ?? null);
             if ($results !== []) {
-                yield new SearchChunk(citations: array_map(SearchResult::fromWire(...), $results));
+                $sources = array_map(SearchResult::fromWire(...), $results);
+                yield new SearchChunk(citations: $sources, results: $sources);
             }
 
             yield from self::chunks($payload);
@@ -71,6 +75,13 @@ final class SearchStream
             $api->warnings($payload, 'POST', $path, $id);
             yield from self::chunks($payload);
         }
+
+        if ($path === '/search') {
+            throw new ProtocolException(
+                'The Exa Search stream ended before its completion marker.',
+                requestId: $id === '' ? null : $id,
+            );
+        }
     }
 
     /** @return Generator<int, SearchChunk> */
@@ -78,12 +89,44 @@ final class SearchStream
     {
         $choices = Wire::objects($payload->choices ?? null);
         $delta = Wire::object($choices[0]->delta ?? null);
-        $text = Wire::string($delta->content ?? null);
-        $citations = array_map(SearchResult::fromWire(...), Wire::objects($payload->citations ?? null));
+        $type = Wire::string($payload->type ?? null);
+        $text = Wire::string($payload->delta ?? null) ?? Wire::string($delta->content ?? null);
+        $citations = array_map(
+            SearchResult::fromWire(...),
+            Wire::objects($payload->citations ?? $delta->citations ?? null),
+        );
         $warnings = Wire::objects($payload->warnings ?? null);
         $decisions = SearchResponse::normalizeDecisions($payload->decisions ?? null);
-        if ($text !== null && $text !== '' || $citations !== [] || $warnings !== [] || $decisions instanceof stdClass) {
-            yield new SearchChunk($text, $citations, $warnings, $decisions);
+        $output = Wire::object($payload->output ?? null);
+        /** @var mixed $searchTime */
+        $searchTime = $payload->searchTime ?? null;
+        $notices = Wire::objects($payload->notices ?? null);
+        if (
+            $type !== null
+            || $text !== null && $text !== ''
+            || $citations !== []
+            || $warnings !== []
+            || $decisions instanceof stdClass
+            || $output instanceof stdClass
+            || $notices !== []
+        ) {
+            yield new SearchChunk(
+                content: $text,
+                citations: $citations,
+                warnings: $warnings,
+                decisions: $decisions,
+                type: $type,
+                results: $type === 'results'
+                    ? array_map(
+                        SearchResult::fromWire(...),
+                        Wire::requiredObjects($payload->results ?? null, 'results'),
+                    )
+                    : [],
+                grounding: $type === 'grounding' ? Wire::requiredObjects($payload->grounding ?? null, 'grounding') : [],
+                output: $output,
+                searchTime: is_int($searchTime) || is_float($searchTime) ? $searchTime : null,
+                notices: $notices,
+            );
         }
 
         $cost = Wire::object($payload->costDollars ?? null);

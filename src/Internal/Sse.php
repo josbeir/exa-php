@@ -56,10 +56,6 @@ final class Sse
                     break;
             }
         }
-
-        if ($data !== []) {
-            yield ['event' => $event, 'id' => $id, 'data' => implode("\n", $data)];
-        }
     }
 
     /**
@@ -68,26 +64,33 @@ final class Sse
      */
     private static function lines(iterable $chunks): Generator
     {
-        $buffer = '';
+        $line = '';
+        $skipLf = false;
         foreach ($chunks as $chunk) {
-            $buffer .= $chunk;
             $offset = 0;
-            $length = strlen($buffer);
+            $length = strlen($chunk);
             while ($offset < $length) {
-                $end = $offset + strcspn($buffer, characters: "\r\n", offset: $offset);
-                if ($end === $length || $end === ($length - 1) && $buffer[$end] === "\r") {
+                if ($skipLf) {
+                    $skipLf = false;
+                    if ($chunk[$offset] === "\n") {
+                        $offset++;
+                        continue;
+                    }
+                }
+
+                $lineLength = strcspn($chunk, characters: "\r\n", offset: $offset);
+                $line .= substr($chunk, $offset, $lineLength);
+                $offset += $lineLength;
+                if ($offset === $length) {
                     break;
                 }
 
-                yield substr($buffer, $offset, $end - $offset);
-                $offset = $end + ($buffer[$end] === "\r" && ($buffer[$end + 1] ?? '') === "\n" ? 2 : 1);
+                // CR already ends the line. Consume an optional LF when the next byte arrives.
+                $skipLf = $chunk[$offset] === "\r";
+                $offset++;
+                yield $line;
+                $line = '';
             }
-
-            $buffer = substr($buffer, $offset);
-        }
-
-        if ($buffer !== '') {
-            yield rtrim($buffer, characters: "\r");
         }
     }
 }

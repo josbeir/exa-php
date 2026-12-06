@@ -80,6 +80,33 @@ final class AgentTest extends TestCase
         $runs->getAll(new PageOptions(cursor: 'repeat'));
     }
 
+    /** @return iterable<string, array{string, string}> */
+    public static function malformedPages(): iterable
+    {
+        yield 'missing data' => ['{"hasMore":false}', 'data'];
+        yield 'non-object item' => ['{"data":[{"id":"run","status":"queued"},null],"hasMore":false}', 'data'];
+        yield 'missing hasMore' => ['{"data":[]}', 'hasMore'];
+        yield 'non-boolean hasMore' => ['{"data":[],"hasMore":"true"}', 'hasMore'];
+        yield 'non-string cursor' => ['{"data":[],"hasMore":true,"nextCursor":42}', 'nextCursor'];
+    }
+
+    #[DataProvider('malformedPages')]
+    public function testMalformedPageFailsExplicitly(string $body, string $field): void
+    {
+        $http = new QueueClient()->enqueue($body);
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('response field ' . $field);
+        new Exa('key', new ClientOptions(httpClient: $http))->agent->runs->list();
+    }
+
+    public function testListAllFailsWhenTheNextCursorIsMissing(): void
+    {
+        $http = new QueueClient()->enqueue('{"data":[],"hasMore":true,"nextCursor":null}');
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('did not advance the pagination cursor');
+        new Exa('key', new ClientOptions(httpClient: $http))->agent->runs->getAll();
+    }
+
     public function testAgentStreamsNamedEvents(): void
     {
         $transport = new FixtureTransport([
@@ -91,9 +118,34 @@ final class AgentTest extends TestCase
         self::assertSame('run.started', $events[0]->event ?? null);
         self::assertSame('running', $events[0]->data->status ?? null);
         self::assertSame('notice', $events[1]->data->value ?? null);
+        self::assertSame('notice', $events[1]->payload());
+        self::assertSame('notice', $events[1]->jsonSerialize()->data->value ?? null);
         self::assertSame('1', $events[0]->jsonSerialize()->id ?? null);
         self::assertSame(1, $transport->closeCount);
         self::assertSame('/agent/runs', $transport->request?->getUri()->getPath());
+    }
+
+    public function testStoredAndLiveEventsExposeTheSameJsonPayloads(): void
+    {
+        $http = new QueueClient()->enqueue(
+            '{"data":[{"event":"run.notice","data":false},{"event":"run.notice","data":[1,true]},'
+            . '{"event":"run.notice","data":null}],"hasMore":false,"nextCursor":null}',
+        );
+        $transport = new FixtureTransport([
+            "event: run.notice\ndata: false\n\nevent: run.notice\ndata: [1,true]\n\nevent: run.notice\ndata: null\n\n",
+        ]);
+        $runs = new Exa('key', new ClientOptions(httpClient: $http, streamingTransport: $transport))->agent->runs;
+        $stored = $runs->events->list('run')->data;
+        $live = iterator_to_array($runs->createStream(new CreateRun('research'))->getIterator());
+
+        self::assertSame([false, [1, true], null], [
+            $stored[0]->payload(),
+            $stored[1]->payload(),
+            $stored[2]->payload(),
+        ]);
+        self::assertSame([false, [1, true], null], [$live[0]->payload(), $live[1]->payload(), $live[2]->payload()]);
+        self::assertNull($stored[0]->data);
+        self::assertFalse($live[0]->data->value ?? null);
     }
 
     public function testCreateAndWaitOnlySendsBodyOnCreation(): void

@@ -61,7 +61,9 @@ if ($finished->status === 'completed') {
 }
 ```
 
-`createAndWait()` throws `RunFailedException` or `RunCancelledException` on those terminal states. Both exceptions provide the run in `$exception->run`. `WaitOptions` limits how long PHP polls. The Agent run can continue on Exa after that deadline.
+`createAndWait()` throws `RunFailedException` or `RunCancelledException` on those terminal states. Both exceptions provide the run in `$exception->run`.
+
+`WaitOptions::$timeoutMs` sets the SDK's polling deadline. The SDK checks it before and after each poll. Configure the HTTP client's network timeout to bound each in-flight poll. The Agent run can continue on Exa after the SDK stops polling. [HTTP deadlines](transport.md#override-one-request)
 
 ## Continue or stop an existing run
 

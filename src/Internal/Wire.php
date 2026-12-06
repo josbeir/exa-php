@@ -66,6 +66,22 @@ final class Wire
         );
     }
 
+    /**
+     * @return list<stdClass>
+     * @throws ProtocolException When the field is absent or contains a non-object.
+     */
+    public static function requiredObjects(mixed $value, string $field): array
+    {
+        if (is_array($value) && array_is_list($value)) {
+            $objects = self::objects($value);
+            if (count($objects) === count($value)) {
+                return $objects;
+            }
+        }
+
+        throw new ProtocolException('Exa response field ' . $field . ' must be a list of objects.');
+    }
+
     /** @return list<string> */
     public static function strings(mixed $value): array
     {

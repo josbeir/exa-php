@@ -1,0 +1,15 @@
+data: {"type":"results","results":[{"url":"https://example.test/source"}],"notices":[{"message":"source notice"}]}
+
+data: {"type":"text-delta","delta":"Draft."}
+
+data: {"type":"stream-reset","streamReset":true}
+
+data: {"type":"text-delta","delta":"Final.","choices":[{"index":0,"delta":{"content":"Final.","citations":[{"url":"https://example.test/cited"}]},"finish_reason":null}]}
+
+data: {"type":"grounding","grounding":[{"field":"content","citations":[{"url":"https://example.test/cited","title":"Example"}],"confidence":"high"}]}
+
+data: {"type":"done","output":{"content":"Final.","grounding":[]},"searchTime":42.5,"costDollars":{"total":0.01}}
+
+data: [DONE]
+
+: end of stream

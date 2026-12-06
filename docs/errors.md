@@ -29,7 +29,7 @@ try {
 }
 ```
 
-Save the request ID when investigating an API error. The status can be `0` and the request ID can be absent if the failure occurred without an HTTP response. `details` contains the decoded error envelope when the SDK can read it.
+Save the request ID when investigating an API error. The status can be `0` and the request ID can be absent if the failure occurred without an HTTP response. `errorCode` contains Exa's error code or its top-level error tag. `details` contains the decoded error envelope when the SDK can read it.
 
 | Exception | What happened |
 | --- | --- |

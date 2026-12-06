@@ -58,6 +58,41 @@ final class PollerTest extends TestCase
         );
     }
 
+    public function testPollingRejectsATerminalResultAfterTheDeadline(): void
+    {
+        $now = 0.0;
+        $poller = new Poller(clock: static function () use (&$now): float {
+            return $now;
+        });
+        $this->expectException(TimeoutException::class);
+        $poller->until(
+            static function () use (&$now): string {
+                $now = 25.0;
+
+                return 'completed';
+            },
+            static fn(string $status): bool => $status === 'completed',
+            new WaitOptions(timeoutMs: 20),
+            null,
+        );
+    }
+
+    public function testPollingRejectsATerminalResultAfterCancellation(): void
+    {
+        $cancellation = new Cancellation();
+        $this->expectException(CancelledException::class);
+        new Poller()->until(
+            static function () use ($cancellation): string {
+                $cancellation->cancel();
+
+                return 'completed';
+            },
+            static fn(string $status): bool => $status === 'completed',
+            new WaitOptions(),
+            new RequestOptions(cancellation: $cancellation),
+        );
+    }
+
     public function testInvalidPollingSettings(): void
     {
         $this->expectException(InvalidArgumentException::class);

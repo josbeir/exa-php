@@ -147,11 +147,7 @@ class RunsClient
             } catch (JsonException) {
                 $data = $frame['data'];
             }
-            yield RunEvent::fromWire((object) [
-                'event' => $frame['event'],
-                'id' => $frame['id'],
-                'data' => Wire::object($data) ?? (object) ['value' => $data],
-            ]);
+            yield RunEvent::fromStream($frame['event'], $frame['id'], $data);
         }
     }
 

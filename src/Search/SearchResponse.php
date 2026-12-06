@@ -32,8 +32,22 @@ readonly class SearchResponse implements JsonSerializable
     /** @internal */
     public static function fromWire(stdClass $value): self
     {
+        return self::withResults($value, Wire::requiredObjects($value->results ?? null, 'results'));
+    }
+
+    /** @internal Contents may report statuses without a results field. */
+    public static function fromContentsWire(stdClass $value): self
+    {
+        $results = property_exists($value, 'results') ? Wire::requiredObjects($value->results ?? null, 'results') : [];
+
+        return self::withResults($value, $results);
+    }
+
+    /** @param list<stdClass> $results */
+    private static function withResults(stdClass $value, array $results): self
+    {
         return new self(
-            array_map(SearchResult::fromWire(...), Wire::objects($value->results ?? null)),
+            array_map(SearchResult::fromWire(...), $results),
             Wire::string($value->requestId ?? null),
             Wire::objects($value->statuses ?? null),
             Wire::objects($value->warnings ?? null),

@@ -18,5 +18,5 @@ flush();
 echo "\n";
 flush();
 usleep(300_000);
-echo "data: {\"choices\":[{\"delta\":{\"content\":\"second\"}}]}\n\n";
+echo "data: {\"choices\":[{\"delta\":{\"content\":\"second\"}}]}\n\ndata: [DONE]\n\n";
 flush();

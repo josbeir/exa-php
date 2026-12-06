@@ -7,6 +7,7 @@ namespace Exa\Internal;
 use Closure;
 use Exa\Agent\WaitOptions;
 use Exa\Exception\TimeoutException;
+use Exa\Transport\Cancellation;
 use Exa\Transport\RequestOptions;
 
 /** @internal Polls a resource with a monotonic deadline. */
@@ -32,28 +33,25 @@ final readonly class Poller
     {
         $now = $this->clock ?? static fn(): float => hrtime(true) / 1e6;
         $deadline = $now() + $wait->timeoutMs;
+        $cancellation = $request?->cancellation;
         do {
-            $request?->cancellation?->throwIfCancelled();
-            $remaining = $deadline - $now();
-            if ($remaining <= 0) {
-                throw new TimeoutException('The Exa polling deadline elapsed.', 408);
-            }
-
+            $remaining = $this->remaining($deadline, $now, $cancellation);
             $options = new RequestOptions(
                 min($request->timeoutMs ?? $this->defaultTimeoutMs ?? 2_147_483_647, max(1, (int) ceil($remaining))),
-                $request?->cancellation,
+                $cancellation,
                 $request->body ?? [],
                 $request->query ?? [],
                 $request->headers ?? [],
             );
             $result = $fetch($options);
+            $remaining = $this->remaining($deadline, $now, $cancellation);
             if ($terminal($result)) {
                 return $result;
             }
 
-            $delay = max(0, min($wait->intervalMs, (int) ceil($deadline - $now())));
+            $delay = min($wait->intervalMs, (int) ceil($remaining));
             while ($delay > 0) {
-                $request?->cancellation?->throwIfCancelled();
+                $cancellation?->throwIfCancelled();
                 $interval = min($delay, 50);
                 $delay -= $interval;
                 if ($this->sleep instanceof Closure) {
@@ -64,5 +62,17 @@ final readonly class Poller
                 usleep($interval * 1000);
             }
         } while (true);
+    }
+
+    /** @param Closure(): float $now */
+    private function remaining(float $deadline, Closure $now, ?Cancellation $cancellation): float
+    {
+        $cancellation?->throwIfCancelled();
+        $remaining = $deadline - $now();
+        if ($remaining <= 0) {
+            throw new TimeoutException('The Exa polling deadline elapsed.', 408);
+        }
+
+        return $remaining;
     }
 }

@@ -10,7 +10,7 @@ use InvalidArgumentException;
 readonly class RequestOptions
 {
     /**
-     * @param int|null $timeoutMs Positive request deadline in milliseconds.
+     * @param int|null $timeoutMs Positive SDK deadline in milliseconds. Configure in-flight timeouts in your HTTP client.
      * @param array<string, mixed> $body Fields merged over the request JSON object.
      * @param array<string, scalar|list<scalar>|null> $query Query overrides. Null removes a parameter.
      * @param array<string, string|null> $headers Case-insensitive overrides. Null removes a header.

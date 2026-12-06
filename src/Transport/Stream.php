@@ -41,9 +41,12 @@ final class Stream implements IteratorAggregate
         }
 
         $this->started = true;
-        $this->response = ($this->open)();
         try {
-            yield from $this->items($this->response);
+            $response = ($this->open)();
+            $this->response = $response;
+            if (!$this->isClosed()) {
+                yield from $this->items($response);
+            }
         } finally {
             $this->close();
         }
@@ -53,6 +56,10 @@ final class Stream implements IteratorAggregate
     private function items(StreamingResponse $response): Generator
     {
         foreach (($this->read)($response) as $item) {
+            if ($this->isClosed()) {
+                return;
+            }
+
             yield $item;
             if ($this->isClosed()) {
                 return;

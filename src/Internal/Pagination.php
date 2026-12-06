@@ -22,10 +22,23 @@ final class Pagination
      */
     public static function page(stdClass $response, Closure $map): Page
     {
+        $data = Wire::requiredObjects($response->data ?? null, 'data');
+        /** @var mixed $hasMore */
+        $hasMore = $response->hasMore ?? null;
+        if (!is_bool($hasMore)) {
+            throw new ProtocolException('Exa response field hasMore must be a boolean.');
+        }
+
+        /** @var mixed $cursor */
+        $cursor = $response->nextCursor ?? null;
+        if ($cursor !== null && !is_string($cursor)) {
+            throw new ProtocolException('Exa response field nextCursor must be a string or null.');
+        }
+
         return new Page(
-            array_map($map, Wire::objects($response->data ?? null)),
-            ($response->hasMore ?? false) === true,
-            Wire::string($response->nextCursor ?? null),
+            array_map($map, $data),
+            $hasMore,
+            $cursor,
             is_int($response->version ?? null) ? $response->version : null,
         );
     }

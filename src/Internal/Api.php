@@ -340,7 +340,7 @@ final class Api
             ?? (trim($body) === '' ? 'Exa returned HTTP ' . $status . '.' : substr($body, offset: 0, length: 1000)),
             $status,
             Wire::string($document->requestId ?? null) ?? ($requestId === '' ? null : $requestId),
-            Wire::string($error->code ?? $document->code ?? null),
+            Wire::string($error->code ?? $document->code ?? null) ?? Wire::string($document->tag ?? null),
             get_object_vars($document ?? new stdClass()),
         );
     }

@@ -12,7 +12,12 @@ foreach ($files as $file) {
         continue;
     }
 
-    preg_match_all('/^(\x60{3,})php\h*\R(.*?)^\1\h*$/ms', $text, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+    preg_match_all(
+        '/^(\x60{3,})php(?:\h+\[[^\]\r\n]+\])?\h*\R(.*?)^\1\h*$/ms',
+        $text,
+        $blocks,
+        PREG_SET_ORDER | PREG_OFFSET_CAPTURE,
+    );
     foreach ($blocks as $block) {
         $code = $block[2][0];
         $line = 1 + substr_count(substr($text, offset: 0, length: $block[2][1]), needle: "\n");

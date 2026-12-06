@@ -7,6 +7,7 @@ namespace Exa\Tests\Contract;
 use Exa\ClientOptions;
 use Exa\Exa;
 use Exa\Exception\ExaException;
+use Exa\Exception\ProtocolException;
 use Exa\Search\SearchOptions;
 use Exa\Search\SearchType;
 use Exa\Tests\Support\FixtureTransport;
@@ -59,11 +60,59 @@ final class StreamingTest extends TestCase
         iterator_to_array($stream->getIterator());
     }
 
+    public function testNativeSearchEventsExposeSynthesisAndSources(): void
+    {
+        $body = file_get_contents(__DIR__ . '/../Fixture/Search/native-stream.sse');
+        self::assertIsString($body);
+        $transport = new FixtureTransport(str_split($body, length: 11));
+        $chunks = iterator_to_array(
+            new Exa('key', new ClientOptions(streamingTransport: $transport))
+                ->streamSearch('query')
+                ->getIterator(),
+        );
+
+        self::assertSame(
+            ['results', 'text-delta', 'stream-reset', 'text-delta', 'grounding', 'done', null],
+            array_column($chunks, 'type'),
+        );
+        self::assertSame('https://example.test/source', $chunks[0]->results[0]->url ?? null);
+        self::assertSame('source notice', $chunks[0]->notices[0]->message ?? null);
+        self::assertSame('Draft.', $chunks[1]->content);
+        self::assertSame('Final.', $chunks[3]->content);
+        self::assertSame('https://example.test/cited', $chunks[3]->citations[0]->url ?? null);
+        self::assertSame('content', $chunks[4]->grounding[0]->field ?? null);
+        self::assertSame('Final.', $chunks[5]->output->content ?? null);
+        self::assertSame(42.5, $chunks[5]->searchTime);
+        self::assertSame(0.01, $chunks[6]->costDollars->total ?? null);
+        self::assertSame(1, $transport->closeCount);
+    }
+
+    public function testSearchStreamWithoutCompletionMarkerFailsAfterPartialOutput(): void
+    {
+        $transport = new FixtureTransport([
+            "data: {\"type\":\"text-delta\",\"delta\":\"partial\"}\n\n",
+            "data: [DONE]\n",
+        ]);
+        $stream = new Exa('key', new ClientOptions(streamingTransport: $transport))->streamSearch('query');
+        $iterator = $stream->getIterator();
+        $iterator->rewind();
+        self::assertSame('partial', $iterator->current()?->content);
+
+        try {
+            $iterator->next();
+            self::fail('Expected an incomplete Search stream error.');
+        } catch (ProtocolException $protocolException) {
+            self::assertSame('stream-id', $protocolException->requestId);
+            self::assertSame(1, $transport->closeCount);
+        }
+    }
+
     public function testJsonFallbackAndCost(): void
     {
         $transport = new FixtureTransport(
             [
-                '{"results":[{"url":"https://example.test"}],"warnings":[{"message":"warning"}],"costDollars":{"total":0}}',
+                '{"results":[{"url":"https://example.test"}],"output":{"content":"synthesis"},'
+                    . '"warnings":[{"message":"warning"}],"costDollars":{"total":0}}',
             ],
             contentType: 'application/problem+json',
         );
@@ -71,7 +120,9 @@ final class StreamingTest extends TestCase
         $chunks = iterator_to_array($exa->streamSearch('query')->getIterator());
         self::assertCount(3, $chunks);
         self::assertSame('https://example.test', $chunks[0]->citations[0]->url ?? null);
+        self::assertSame($chunks[0]->citations, $chunks[0]->results);
         self::assertSame('warning', $chunks[1]->warnings[0]->message ?? null);
+        self::assertSame('synthesis', $chunks[1]->output->content ?? null);
         self::assertSame(0, $chunks[2]->costDollars->total ?? null);
     }
 
@@ -95,7 +146,7 @@ final class StreamingTest extends TestCase
     {
         $transport = new FixtureTransport([
             "data: invalid-json\n\n",
-            'data: {"tag":"ERROR","payload":{"error":{"code":422,"message":"Invalid answer"}}}',
+            "data: {\"tag\":\"ERROR\",\"payload\":{\"error\":{\"code\":422,\"message\":\"Invalid answer\"}}}\n\n",
         ]);
         $exa = new Exa('key', new ClientOptions(streamingTransport: $transport));
         try {

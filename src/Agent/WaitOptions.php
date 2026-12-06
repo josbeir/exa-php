@@ -11,7 +11,7 @@ readonly class WaitOptions
 {
     /**
      * @param int $intervalMs Time between polls.
-     * @param int $timeoutMs Total polling time.
+     * @param int $timeoutMs SDK polling deadline in milliseconds. Configure in-flight timeouts in your HTTP client.
      */
     public function __construct(
         public int $intervalMs = 1000,

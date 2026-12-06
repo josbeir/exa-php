@@ -116,7 +116,7 @@ class Exa
             $body->userIdentifier = $userIdentifier;
         }
 
-        return SearchResponse::fromWire($this->api->json('POST', '/contents', $body, $request, betas: $betas));
+        return SearchResponse::fromContentsWire($this->api->json('POST', '/contents', $body, $request, betas: $betas));
     }
 
     /** Answer a query with supporting web citations. */

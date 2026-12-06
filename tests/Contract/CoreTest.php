@@ -191,7 +191,7 @@ final class CoreTest extends TestCase
     public function testApiErrorIncludesTheRequestIdAndServerCode(): void
     {
         $http = new QueueClient()->enqueue(
-            '{"error":{"code":"DENIED","message":"Access denied"},"requestId":"body-id"}',
+            '{"error":{"code":"DENIED","message":"Access denied"},"requestId":"body-id","tag":"FALLBACK"}',
             403,
         );
         try {
@@ -205,11 +205,31 @@ final class CoreTest extends TestCase
         }
     }
 
+    public function testApiErrorUsesTheTagWhenNoCodeIsAvailable(): void
+    {
+        $http = new QueueClient()->enqueue(
+            '{"error":"Service overloaded","tag":"SERVICE_OVERLOADED","requestId":"body-id"}',
+            503,
+        );
+        try {
+            new Exa('key', new ClientOptions(httpClient: $http))->search('topic');
+            self::fail('Expected ExaException.');
+        } catch (ExaException $exaException) {
+            self::assertSame('SERVICE_OVERLOADED', $exaException->errorCode);
+            self::assertSame('body-id', $exaException->requestId);
+            self::assertSame('Service overloaded', $exaException->getMessage());
+        }
+    }
+
     /** @return iterable<array{string}> */
     public static function badResponses(): iterable
     {
         yield ['<not JSON>'];
         yield ['[]'];
+        yield ['{}'];
+        yield ['{"results":null}'];
+        yield ['{"results":{}}'];
+        yield ['{"results":[{"url":"https://example.test"},false]}'];
     }
 
     #[DataProvider('badResponses')]
@@ -218,6 +238,22 @@ final class CoreTest extends TestCase
         $http = new QueueClient()->enqueue($body);
         $this->expectException(ProtocolException::class);
         new Exa('key', new ClientOptions(httpClient: $http))->search('topic');
+    }
+
+    public function testContentsAcceptsAResponseWithOnlyStatuses(): void
+    {
+        $http = new QueueClient()->enqueue('{"statuses":[{"id":"https://example.test","status":"error"}]}');
+        $contents = new Exa('key', new ClientOptions(httpClient: $http))->getContents('https://example.test');
+        self::assertSame([], $contents->results);
+        self::assertSame('error', $contents->statuses[0]->status ?? null);
+    }
+
+    public function testContentsRejectsMalformedResultsWhenPresent(): void
+    {
+        $http = new QueueClient()->enqueue('{"results":[{},"malformed"]}');
+        $this->expectException(ProtocolException::class);
+        $this->expectExceptionMessageIsOrContains('results must be a list of objects');
+        new Exa('key', new ClientOptions(httpClient: $http))->getContents('https://example.test');
     }
 
     /** @return iterable<array{string, string, string}> */

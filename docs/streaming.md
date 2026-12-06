@@ -93,7 +93,19 @@ foreach ($sources as $source) {
 }
 ```
 
-For Search, use `streamSearch()` with an `outputSchema`. Exa uses SSE when the search requests synthesized output. For text synthesis, set `outputSchema: (object) ['type' => 'text']` in `SearchOptions`. Inspect `warnings`, `decisions`, or `costDollars` on the chunks when you need that metadata. See the [Search API reference](https://exa.ai/docs/reference/search).
+## Stream Search synthesis
+
+Call `streamSearch()` with an `outputSchema`. For text synthesis, set `outputSchema: (object) ['type' => 'text']` in `SearchOptions`. If Exa returns the search as JSON, you can still iterate over its results and metadata.
+
+| What you need | Read from the chunk |
+| --- | --- |
+| Retrieved pages | `results` |
+| Incremental text | `content` |
+| Sources for each output field | `grounding` |
+| Final text or structured synthesis | `output` |
+| Request metadata | `warnings`, `notices`, `decisions`, `searchTime`, and `costDollars` |
+
+If `type` is `stream-reset`, clear the text you have assembled and continue reading. A Search stream that ends before Exa's completion marker raises `ProtocolException`. [Search API reference](https://exa.ai/docs/reference/search)
 
 > [!TIP]
 > Use `finally` to close the stream after an early break or an exception. When a stream fails after yielding data, your application can keep the partial output and report how it ended.
@@ -119,7 +131,7 @@ The SDK checks the deadline while opening the stream. Your adapter controls how 
 
 ## Stream Agent events
 
-Create a run and iterate over its `RunEvent` objects. Read `event` for the event type and `data` for the event payload.
+Create a run and iterate over its `RunEvent` objects. Read `event` for the event type and call `payload()` to get the decoded value. An event can carry an object, an array, a scalar, or null.
 
 ```php
 <?php
@@ -139,4 +151,4 @@ try {
 }
 ```
 
-When you have a run ID and need its recorded events, use `$exa->agent->runs->events->list($runId)`. See the [List run events reference](https://exa.ai/docs/reference/agent-api/list-run-events) for available event types.
+When you have a run ID and need its recorded events, use `$exa->agent->runs->events->list($runId)` and call the same `payload()` method on each event. [List run events reference](https://exa.ai/docs/reference/agent-api/list-run-events)
