@@ -57,7 +57,7 @@ $stream = $exa->streamAnswer(
 );
 ```
 
-For the bundled adapter, the request timeout covers stream startup. To handle streaming, deadlines, and cancellation in a different runtime, see [Use a custom streaming adapter](transport.md#use-a-custom-streaming-adapter).
+For the bundled adapter, the request timeout covers stream startup. To run streams concurrently, see [Stream with an async adapter](async.md#stream-with-an-async-adapter).
 
 ## Stream Agent events
 

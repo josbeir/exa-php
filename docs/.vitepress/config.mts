@@ -52,6 +52,7 @@ export default defineConfig({
         items: [
           { text: 'Streaming', link: '/streaming' },
           { text: 'HTTP and pagination', link: '/transport' },
+          { text: 'Async I/O', link: '/async' },
           { text: 'Errors and warnings', link: '/errors' },
         ],
       },

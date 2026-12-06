@@ -64,7 +64,7 @@ Use [Streaming](streaming.md) for examples of reading, cancelling, and closing a
 
 Implement `Exa\Transport\StreamingTransport` and pass it as `ClientOptions::$streamingTransport`. `open()` receives a PSR-7 request and a `RequestContext`. It returns a `StreamingResponse` with the status and headers available. Its `chunks()` method yields incremental bytes. Its `close()` method releases the response and supports repeated calls.
 
-Check the context while waiting for I/O and close the connection on failure. Your adapter can use AMPHP or Swoole to let other work progress while requests wait for I/O. Use a compatible HTTP client for ordinary requests in that runtime. The SDK's polling helpers wait synchronously.
+Check the context while waiting for I/O and close the connection on failure. To run concurrent requests or streams with AMPHP or Swoole, see [Async I/O](async.md).
 
 ## Page through a list
 

@@ -8,7 +8,7 @@ Exa PHP SDK is a community-maintained SDK for the Exa API. The project aims for 
 - **Get answers with citations.** Ask a question and receive a response grounded in web sources. Stream Search or Answer updates as they arrive. [Answer](answer.md) · [Streaming](streaming.md)
 - **Run research and track changes.** Use Exa Agent for multi-step research, schedule recurring searches, or track specific fields for known entities with Agent Monitors (beta). [Agent](agent.md) · [Monitors](monitors.md)
 - **Give a model access to Exa.** Build search and page contents tools for OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, or your own tool runner. [Tool calling](tools.md)
-- **Configure HTTP and pagination.** Set deadlines, add cancellation, supply a PSR-18 client, or use a custom streaming adapter for your runtime. [HTTP and pagination](transport.md)
+- **Configure HTTP and concurrency.** Set deadlines, add cancellation, or supply a client or streaming adapter for your runtime, including AMPHP and Swoole. [HTTP and pagination](transport.md) · [Async I/O](async.md)
 
 ## Get started
 

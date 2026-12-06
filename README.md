@@ -23,7 +23,7 @@ Search the web, retrieve page contents, and get answers with citations from PHP 
 - Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](https://josbeir.github.io/exa-php/agent.html) · [Monitors](https://josbeir.github.io/exa-php/monitors.html)
 - Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](https://josbeir.github.io/exa-php/tools.html)
 - Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](https://josbeir.github.io/exa-php/transport.html)
-- Use a custom transport for concurrent requests with AMPHP or Swoole. [Custom streaming adapters](https://josbeir.github.io/exa-php/transport.html#use-a-custom-streaming-adapter)
+- Run concurrent requests with AMPHP or Swoole using a runtime-aware HTTP client or streaming adapter. [Async I/O](https://josbeir.github.io/exa-php/async.html)
 
 ## Install
 
