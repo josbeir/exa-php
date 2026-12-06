@@ -12,6 +12,7 @@ use Exa\Internal\Poller;
 readonly class AgentClient
 {
     public RunsClient $runs;
+
     public MonitorsClient $monitors;
 
     /** @internal */

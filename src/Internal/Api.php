@@ -18,6 +18,7 @@ use JsonException;
 use LogicException;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use SensitiveParameter;
@@ -28,8 +29,11 @@ use Throwable;
 final class Api
 {
     private readonly ?SymfonyTransport $defaultTransport;
+
     private readonly ?StreamingTransport $streaming;
+
     private readonly Psr17Factory $psr17;
+
     private readonly string $baseUrl;
 
     /** @var array<string, true> */
@@ -43,11 +47,12 @@ final class Api
     ) {
         $parts = parse_url($options->baseUrl);
         if (
-            !isset($parts['host'])
-            || !in_array($parts['scheme'] ?? '', ['https', 'http'], true)
-            || isset($parts['query'])
-            || isset($parts['fragment'])
-            || isset($parts['user'])
+            !is_array($parts)
+            || !array_key_exists('host', $parts)
+            || !in_array($parts['scheme'] ?? '', ['https', 'http'], strict: true)
+            || array_key_exists('query', $parts)
+            || array_key_exists('fragment', $parts)
+            || array_key_exists('user', $parts)
         ) {
             throw new InvalidArgumentException(
                 'baseUrl must be an absolute HTTP or HTTPS URL without credentials, query, or fragment.',
@@ -55,13 +60,13 @@ final class Api
         }
 
         if (is_string($apiKey)) {
-            self::validateKey($apiKey);
+            $this->validateKey($apiKey);
         }
 
         new RequestOptions(timeoutMs: $options->timeoutMs);
-        $this->baseUrl = rtrim($options->baseUrl, '/');
+        $this->baseUrl = rtrim($options->baseUrl, characters: '/');
         $this->psr17 = new Psr17Factory();
-        $this->defaultTransport = $options->httpClient === null ? new SymfonyTransport() : null;
+        $this->defaultTransport = $options->httpClient instanceof ClientInterface ? null : new SymfonyTransport();
         $this->streaming = $options->streamingTransport ?? $this->defaultTransport;
     }
 
@@ -101,9 +106,9 @@ final class Api
         array $betas = [],
     ): ResponseInterface {
         $context = $this->context($options);
-        $request = $this->request($context, $method, $path, $body, $options, $query, $betas, false);
+        $request = $this->request($context, $method, $path, $body, $options, $query, $betas, ResponseMode::Buffered);
         try {
-            if ($this->options->httpClient === null) {
+            if (!$this->options->httpClient instanceof ClientInterface) {
                 return (
                     $this->defaultTransport?->send($request, $context) ?? throw new LogicException(
                         'Default HTTP transport is unavailable.',
@@ -121,9 +126,9 @@ final class Api
             } finally {
                 $stream->close();
             }
-        } catch (ClientExceptionInterface $exception) {
+        } catch (ClientExceptionInterface $clientException) {
             $context->check();
-            throw new TransportException('Could not send the Exa request.', previous: $exception);
+            throw new TransportException('Could not send the Exa request.', previous: $clientException);
         }
     }
 
@@ -134,7 +139,7 @@ final class Api
             'Configure a streaming transport to use this Exa method.',
         );
         $context = $this->context($options);
-        $request = $this->request($context, 'POST', $path, $body, $options, [], $betas, true);
+        $request = $this->request($context, 'POST', $path, $body, $options, [], $betas, ResponseMode::EventStream);
         $response = $transport->open($request, $context);
         try {
             $context->check();
@@ -149,9 +154,9 @@ final class Api
             $context->streamStarted();
 
             return $response;
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             $response->close();
-            throw $exception;
+            throw $throwable;
         }
     }
 
@@ -182,16 +187,18 @@ final class Api
             $code = Wire::string($warning->code ?? null) ?? 'WARNING';
             $field = Wire::string($warning->path ?? null) ?? '';
             $key = $method . ' ' . $path . ' ' . $code . ' ' . $field;
-            if (!isset($this->loggedWarnings[$key])) {
-                $this->loggedWarnings[$key] = true;
-                error_log('[exa] ' . $key . ': ' . (Wire::string($warning->message ?? null) ?? ''));
+            if (array_key_exists($key, $this->loggedWarnings)) {
+                continue;
             }
+
+            $this->loggedWarnings[$key] = true;
+            error_log('[exa] ' . $key . ': ' . (Wire::string($warning->message ?? null) ?? ''));
         }
     }
 
     private function context(?RequestOptions $options): RequestContext
     {
-        return new RequestContext($options?->timeoutMs ?? $this->options->timeoutMs, $options?->cancellation);
+        return new RequestContext($options->timeoutMs ?? $this->options->timeoutMs, $options?->cancellation);
     }
 
     /**
@@ -206,14 +213,18 @@ final class Api
         ?RequestOptions $options,
         array $query,
         array $betas,
-        bool $stream,
+        ResponseMode $mode,
     ): RequestInterface {
         $context->check();
-        if (!str_starts_with($path, '/') || str_starts_with($path, '//') || strpbrk($path, "?#\\\r\n") !== false) {
+        if (
+            !str_starts_with($path, '/')
+            || str_starts_with($path, '//')
+            || strpbrk($path, characters: "?#\\\r\n") !== false
+        ) {
             throw new InvalidArgumentException('The Exa request path must be relative to the configured API host.');
         }
 
-        $queryString = self::query($query, $options?->query ?? []);
+        $queryString = $this->query($query, $options->query ?? []);
 
         $method = strtoupper($method);
         $request = ($this->options->requestFactory ?? $this->psr17)->createRequest(
@@ -221,13 +232,17 @@ final class Api
             $this->baseUrl . $path . $queryString,
         );
 
-        $headers = $this->headers($context, $options, $betas, $stream);
+        $headers = $this->headers($context, $options, $betas);
+        $stream = $mode === ResponseMode::EventStream;
+        if ($stream) {
+            $headers['accept'] = 'text/event-stream';
+        }
         foreach ($headers as $name => $value) {
             $request = $value === null ? $request->withoutHeader($name) : $request->withHeader($name, $value);
         }
 
-        if (in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
-            $payload = (object) [...get_object_vars($body ?? new stdClass()), ...($options?->body ?? [])];
+        if (in_array($method, ['POST', 'PUT', 'PATCH'], strict: true)) {
+            $payload = (object) [...get_object_vars($body ?? new stdClass()), ...($options->body ?? [])];
             unset($payload->stream);
             if (($body->stream ?? null) === false) {
                 $payload->stream = false;
@@ -236,7 +251,7 @@ final class Api
                 $payload->stream = true;
             }
 
-            if ($stream || $body !== null || (array) $payload !== []) {
+            if ($stream || $body instanceof stdClass || (array) $payload !== []) {
                 $request = $request->withBody(($this->options->streamFactory ?? $this->psr17)->createStream(json_encode(
                     $payload,
                     JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION,
@@ -251,26 +266,22 @@ final class Api
      * @param list<string> $betas
      * @return array<string, string|null>
      */
-    private function headers(RequestContext $context, ?RequestOptions $options, array $betas, bool $stream): array
+    private function headers(RequestContext $context, ?RequestOptions $options, array $betas): array
     {
         $headers = ['user-agent' => 'exa-php', 'content-type' => 'application/json'];
         if ($betas !== []) {
             $headers['exa-beta'] = implode(',', array_unique($betas));
         }
 
-        foreach ($options?->headers ?? [] as $name => $value) {
+        foreach ($options->headers ?? [] as $name => $value) {
             $headers[strtolower($name)] = $value;
         }
 
-        if (!array_key_exists('x-api-key', $headers) && !isset($headers['authorization'])) {
+        if (!array_key_exists('x-api-key', $headers) && ($headers['authorization'] ?? null) === null) {
             $key = $this->apiKey instanceof Closure ? ($this->apiKey)($context) : $this->apiKey;
             $context->check();
-            self::validateKey($key);
+            $this->validateKey($key);
             $headers['x-api-key'] = $key;
-        }
-
-        if ($stream) {
-            $headers['accept'] = 'text/event-stream';
         }
 
         return $headers;
@@ -280,28 +291,30 @@ final class Api
      * @param array<string, scalar|list<scalar>|null> $query
      * @param array<string, scalar|list<scalar>|null> $overrides
      */
-    private static function query(array $query, array $overrides): string
+    private function query(array $query, array $overrides): string
     {
         $query = [...$query, ...$overrides];
         unset($query['stream']);
         $pairs = [];
         foreach ($query as $name => $values) {
             foreach (is_array($values) ? $values : [$values] as $value) {
-                if ($value !== null) {
-                    $encoded = match ($value) {
-                        true => 'true',
-                        false => 'false',
-                        default => (string) $value,
-                    };
-                    $pairs[] = rawurlencode($name) . '=' . rawurlencode($encoded);
+                if ($value === null) {
+                    continue;
                 }
+
+                $encoded = match ($value) {
+                    true => 'true',
+                    false => 'false',
+                    default => (string) $value,
+                };
+                $pairs[] = rawurlencode($name) . '=' . rawurlencode($encoded);
             }
         }
 
         return $pairs === [] ? '' : '?' . implode('&', $pairs);
     }
 
-    private static function validateKey(#[SensitiveParameter] string $key): void
+    private function validateKey(#[SensitiveParameter] string $key): void
     {
         if (preg_match('/^[!-~]+$/D', $key) !== 1) {
             throw new InvalidArgumentException(
@@ -322,13 +335,13 @@ final class Api
             $document = null;
         }
 
-        $error = Wire::object($document?->error ?? null);
+        $error = Wire::object($document->error ?? null);
         throw new ExaException(
-            Wire::string($error?->message ?? $document?->message ?? $document?->error ?? null)
-            ?? (trim($body) === '' ? 'Exa returned HTTP ' . $status . '.' : substr($body, 0, 1000)),
+            Wire::string($error->message ?? $document->message ?? $document->error ?? null)
+            ?? (trim($body) === '' ? 'Exa returned HTTP ' . $status . '.' : substr($body, offset: 0, length: 1000)),
             $status,
-            Wire::string($document?->requestId ?? null) ?? ($requestId === '' ? null : $requestId),
-            Wire::string($error?->code ?? $document?->code ?? null),
+            Wire::string($document->requestId ?? null) ?? ($requestId === '' ? null : $requestId),
+            Wire::string($error->code ?? $document->code ?? null),
             get_object_vars($document ?? new stdClass()),
         );
     }

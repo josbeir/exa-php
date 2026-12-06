@@ -49,8 +49,8 @@ readonly class SearchResponse implements JsonSerializable
     public static function normalizeDecisions(mixed $value): ?stdClass
     {
         $decision = Wire::object($value);
-        $answers = Wire::object($decision?->answers ?? null);
-        if ($decision === null || $answers === null) {
+        $answers = Wire::object($decision->answers ?? null);
+        if (!$decision instanceof stdClass || !$answers instanceof stdClass) {
             return null;
         }
 
@@ -60,7 +60,7 @@ readonly class SearchResponse implements JsonSerializable
             static fn(mixed $answer): bool => $answer instanceof stdClass,
         );
         foreach ($objects as $name => $answer) {
-            $normalized[$name] = in_array($answer->type ?? null, ['noul', 'choice', 'score', 'refusal'], true)
+            $normalized[$name] = in_array($answer->type ?? null, ['noul', 'choice', 'score', 'refusal'], strict: true)
                 ? $answer
                 : (object) ['type' => 'unknown', 'raw' => $answer];
         }

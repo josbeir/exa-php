@@ -24,7 +24,7 @@ final class Sse
             if ($first) {
                 $first = false;
                 if (str_starts_with($line, "\xEF\xBB\xBF")) {
-                    $line = substr($line, 3);
+                    $line = substr($line, offset: 3);
                 }
             }
 
@@ -39,9 +39,9 @@ final class Sse
                 continue;
             }
 
-            [$field, $value] = array_pad(explode(':', $line, 2), 2, '');
+            [$field, $value] = array_pad(explode(':', $line, limit: 2), length: 2, value: '');
             if (str_starts_with($value, ' ')) {
-                $value = substr($value, 1);
+                $value = substr($value, offset: 1);
             }
 
             switch ($field) {
@@ -74,7 +74,7 @@ final class Sse
             $offset = 0;
             $length = strlen($buffer);
             while ($offset < $length) {
-                $end = $offset + strcspn($buffer, "\r\n", $offset);
+                $end = $offset + strcspn($buffer, characters: "\r\n", offset: $offset);
                 if ($end === $length || $end === ($length - 1) && $buffer[$end] === "\r") {
                     break;
                 }
@@ -87,7 +87,7 @@ final class Sse
         }
 
         if ($buffer !== '') {
-            yield rtrim($buffer, "\r");
+            yield rtrim($buffer, characters: "\r");
         }
     }
 }

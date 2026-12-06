@@ -20,6 +20,7 @@ use Exa\Monitors\Webhook;
 use Exa\PageOptions;
 use Exa\Tests\Support\QueueClient;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 final class MonitorsTest extends TestCase
 {
@@ -48,11 +49,11 @@ final class MonitorsTest extends TestCase
         self::assertSame('/monitors', $http->last()->getUri()->getPath());
         /** @var mixed $search */
         $search = $http->json()->search;
-        self::assertInstanceOf(\stdClass::class, $search);
+        self::assertInstanceOf(stdClass::class, $search);
         self::assertSame('updates', $search->query);
         /** @var mixed $trigger */
         $trigger = $http->json()->trigger;
-        self::assertInstanceOf(\stdClass::class, $trigger);
+        self::assertInstanceOf(stdClass::class, $trigger);
         self::assertSame('1d', $trigger->period);
         self::assertSame('test-secret', $created->webhookSecret);
         self::assertSame('active', $monitors->get('monitor')->jsonSerialize()->status ?? null);
@@ -92,7 +93,7 @@ final class MonitorsTest extends TestCase
         /** @var mixed $entities */
         $entities = $http->json()->entities;
         self::assertIsArray($entities);
-        self::assertInstanceOf(\stdClass::class, $entities[0] ?? null);
+        self::assertInstanceOf(stdClass::class, $entities[0] ?? null);
         self::assertSame('example.test', $entities[0]->domain);
         self::assertSame('monitor', $monitors->get('monitor')->id);
         self::assertCount(1, $monitors->getAll());

@@ -32,30 +32,30 @@ class MonitorsClient
     /** Retrieve a monitor by ID. */
     public function get(string $id, ?RequestOptions $options = null): Monitor
     {
-        return Monitor::fromWire($this->api->json('GET', self::path($id), options: $options));
+        return Monitor::fromWire($this->api->json('GET', $this->path($id), options: $options));
     }
 
     /** Update a monitor. */
     public function update(string $id, UpdateMonitor $params, ?RequestOptions $options = null): Monitor
     {
-        return Monitor::fromWire($this->api->json('PATCH', self::path($id), $params->jsonSerialize(), $options));
+        return Monitor::fromWire($this->api->json('PATCH', $this->path($id), $params->jsonSerialize(), $options));
     }
 
     /** Delete a monitor and return its last state. */
     public function delete(string $id, ?RequestOptions $options = null): Monitor
     {
-        return Monitor::fromWire($this->api->json('DELETE', self::path($id), options: $options));
+        return Monitor::fromWire($this->api->json('DELETE', $this->path($id), options: $options));
     }
 
     /** Trigger a run immediately. */
     public function trigger(string $id, ?RequestOptions $options = null): TriggerResponse
     {
-        $response = $this->api->json('POST', self::path($id) . '/trigger', options: $options);
+        $response = $this->api->json('POST', $this->path($id) . '/trigger', options: $options);
 
         return new TriggerResponse(($response->triggered ?? false) === true);
     }
 
-    private static function path(string $id): string
+    private function path(string $id): string
     {
         return '/monitors/' . rawurlencode($id);
     }
@@ -72,12 +72,12 @@ class MonitorsClient
     /** @return Generator<int, Monitor> Items across all pages. */
     public function listAll(?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
-        yield from Pagination::all(fn(?RequestOptions $request) => $this->list($page, $request), $page, $options);
+        yield from Pagination::all(fn(?RequestOptions $request): Page => $this->list($page, $request), $page, $options);
     }
 
     /** @return list<Monitor> All items collected into one list. */
     public function getAll(?PageOptions $page = null, ?RequestOptions $options = null): array
     {
-        return iterator_to_array($this->listAll($page, $options), false);
+        return iterator_to_array($this->listAll($page, $options), preserve_keys: false);
     }
 }

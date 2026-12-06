@@ -42,11 +42,11 @@ class ResponsesTools
     public function handleToolCalls(stdClass|array $response, ?array $tools = null): array
     {
         $record = Tool::object($response);
-        $items = Tool::records($record?->output ?? $response);
+        $items = Tool::records($record->output ?? $response);
         $results = [];
         foreach ($items as $call) {
             if (
-                ($call?->type ?? null) !== 'function_call'
+                ($call->type ?? null) !== 'function_call'
                 || !is_string($call->call_id ?? null)
                 || !is_string($call->name ?? null)
                 || !is_string($call->arguments ?? null)

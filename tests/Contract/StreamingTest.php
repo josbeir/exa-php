@@ -22,7 +22,7 @@ final class StreamingTest extends TestCase
     {
         $body = file_get_contents(__DIR__ . '/../Fixture/Search/midstream-error.sse');
         self::assertIsString($body);
-        $transport = new FixtureTransport(str_split(str_replace("\n", "\r\n", $body), 3));
+        $transport = new FixtureTransport(str_split(str_replace("\n", replace: "\r\n", subject: $body), length: 3));
         $exa = new Exa('key', new ClientOptions(streamingTransport: $transport));
         $stream = $exa->streamSearch('query', request: new RequestOptions(headers: ['Accept' => 'application/json']));
         self::assertNull($transport->request);
@@ -32,9 +32,9 @@ final class StreamingTest extends TestCase
                 $seen[] = $chunk->content;
             }
             self::fail('Expected stream error.');
-        } catch (ExaException $exception) {
+        } catch (ExaException $exaException) {
             self::assertSame(['first'], $seen);
-            self::assertSame('search-failure', $exception->requestId);
+            self::assertSame('search-failure', $exaException->requestId);
             self::assertSame(1, $transport->closeCount);
             self::assertSame('text/event-stream', $transport->request?->getHeaderLine('Accept'));
         }
@@ -86,8 +86,8 @@ final class StreamingTest extends TestCase
                     ->getIterator(),
             );
             self::fail('Expected HTTP error.');
-        } catch (ExaException $exception) {
-            self::assertSame(401, $exception->statusCode);
+        } catch (ExaException $exaException) {
+            self::assertSame(401, $exaException->statusCode);
             self::assertSame(1, $transport->closeCount);
         }
     }
@@ -104,10 +104,10 @@ final class StreamingTest extends TestCase
                 self::fail('Unexpected chunk: ' . ($chunk->content ?? ''));
             }
             self::fail('Expected a tagged Answer error.');
-        } catch (ExaException $exception) {
-            self::assertSame(422, $exception->statusCode);
-            self::assertSame('stream-id', $exception->requestId);
-            self::assertSame('Invalid answer', $exception->getMessage());
+        } catch (ExaException $exaException) {
+            self::assertSame(422, $exaException->statusCode);
+            self::assertSame('stream-id', $exaException->requestId);
+            self::assertSame('Invalid answer', $exaException->getMessage());
             self::assertSame(1, $transport->closeCount);
         }
     }

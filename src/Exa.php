@@ -35,10 +35,15 @@ class Exa
     public const string DYNAMIC_HIGHLIGHTS_BETA = 'dynamic-highlights-2026-08-28';
 
     public readonly AgentClient $agent;
+
     public readonly MonitorsClient $monitors;
+
     public readonly Tools $tools;
+
     public readonly OpenAITools $openai;
+
     public readonly AnthropicTools $anthropic;
+
     private readonly Api $api;
 
     /** @param string|callable(RequestContext): string $apiKey An explicit API key or a per-request provider. */
@@ -63,25 +68,25 @@ class Exa
         return SearchResponse::fromWire($this->api->json(
             'POST',
             '/search',
-            self::searchBody($query, $options),
+            $this->searchBody($query, $options),
             $request,
-            betas: $options?->betas ?? [],
+            betas: $options->betas ?? [],
         ));
     }
 
     /** @return Stream<SearchChunk> Incremental Search results and synthesized content. */
     public function streamSearch(string $query, ?SearchOptions $options = null, ?RequestOptions $request = null): Stream
     {
-        if (in_array($options?->type, [SearchType::Lite, 'lite'], true)) {
+        if (in_array($options?->type, [SearchType::Lite, 'lite'], strict: true)) {
             throw new InvalidArgumentException('The lite search type does not support streaming.');
         }
 
         return SearchStream::open(
             $this->api,
             '/search',
-            self::searchBody($query, $options),
+            $this->searchBody($query, $options),
             $request,
-            $options?->betas ?? [],
+            $options->betas ?? [],
         );
     }
 
@@ -99,7 +104,7 @@ class Exa
         array $betas = [],
     ): SearchResponse {
         $urls = is_string($urls) ? [$urls] : $urls;
-        if ($urls === [] || in_array('', $urls, true)) {
+        if ($urls === [] || in_array('', $urls, strict: true)) {
             throw new InvalidArgumentException('Provide at least one non-empty URL.');
         }
 
@@ -120,7 +125,7 @@ class Exa
         ?AnswerOptions $options = null,
         ?RequestOptions $request = null,
     ): AnswerResponse {
-        $body = self::answerBody($query, $options);
+        $body = $this->answerBody($query, $options);
         $body->stream = false;
 
         return AnswerResponse::fromWire($this->api->json('POST', '/answer', $body, $request));
@@ -129,7 +134,7 @@ class Exa
     /** @return Stream<SearchChunk> Answer text, citations, and cost as they arrive. */
     public function streamAnswer(string $query, ?AnswerOptions $options = null, ?RequestOptions $request = null): Stream
     {
-        return SearchStream::open($this->api, '/answer', self::answerBody($query, $options), $request);
+        return SearchStream::open($this->api, '/answer', $this->answerBody($query, $options), $request);
     }
 
     /** Send an authenticated request to an Exa path and return the buffered PSR-7 response. */
@@ -142,20 +147,23 @@ class Exa
         return $this->api->raw($method, $path, $body, $options);
     }
 
-    private static function searchBody(string $query, ?SearchOptions $options): stdClass
+    private function searchBody(string $query, ?SearchOptions $options): stdClass
     {
         $body = $options?->jsonSerialize() ?? new stdClass();
         $body->query = $query;
         if ($options?->contents === false) {
             unset($body->contents);
-        } elseif ($options?->contents === null) {
+
+            return $body;
+        }
+        if (!$options?->contents instanceof ContentsOptions) {
             $body->contents = (object) ['text' => (object) ['maxCharacters' => 10_000]];
         }
 
         return $body;
     }
 
-    private static function answerBody(string $query, ?AnswerOptions $options): stdClass
+    private function answerBody(string $query, ?AnswerOptions $options): stdClass
     {
         $body = ($options ?? new AnswerOptions())->jsonSerialize();
         $body->query = $query;

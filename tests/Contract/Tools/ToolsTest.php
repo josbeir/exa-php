@@ -10,6 +10,7 @@ use Exa\Exa;
 use Exa\Search\SearchOptions;
 use Exa\Tests\Support\QueueClient;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 final class ToolsTest extends TestCase
 {
@@ -34,7 +35,7 @@ final class ToolsTest extends TestCase
         self::assertSame(4, $http->json()->numResults);
         /** @var mixed $contents */
         $contents = $http->json()->contents;
-        self::assertInstanceOf(\stdClass::class, $contents);
+        self::assertInstanceOf(stdClass::class, $contents);
         self::assertTrue($contents->highlights);
         self::assertSame('find facts', $http->json()->objective);
         self::assertStringStartsWith('Error:', $neutral->run(['query' => 'research', 'objective' => ' ']));

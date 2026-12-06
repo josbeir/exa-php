@@ -32,7 +32,7 @@ final class SymfonyTransportTest extends TestCase
 
     public function testStreamingBytesAfterAnIdleChunk(): void
     {
-        $http = new MockHttpClient(new MockResponse(self::withIdle(), ['response_headers' => [
+        $http = new MockHttpClient(new MockResponse($this->withIdle(), ['response_headers' => [
             'Content-Type: text/event-stream',
         ]]));
         $transport = new SymfonyTransport($http);
@@ -56,20 +56,20 @@ final class SymfonyTransportTest extends TestCase
 
     public function testResponseReadFailureBecomesAnSdkTransportException(): void
     {
-        $http = new MockHttpClient(new MockResponse(self::withError()));
+        $http = new MockHttpClient(new MockResponse($this->withError()));
         $this->expectException(TransportException::class);
         new SymfonyTransport($http)->send(new Request('GET', 'https://example.test'), new RequestContext(null, null));
     }
 
     public function testBufferedResponseDeadline(): void
     {
-        $http = new MockHttpClient(new MockResponse(self::withDelay()));
+        $http = new MockHttpClient(new MockResponse($this->withDelay()));
         $this->expectException(TimeoutException::class);
         new SymfonyTransport($http)->send(new Request('GET', 'https://example.test'), new RequestContext(1, null));
     }
 
     /** @return Generator<int, string> */
-    private static function withIdle(): Generator
+    private function withIdle(): Generator
     {
         yield 'first';
         yield '';
@@ -77,14 +77,14 @@ final class SymfonyTransportTest extends TestCase
     }
 
     /** @return Generator<int, string|SymfonyException> */
-    private static function withError(): Generator
+    private function withError(): Generator
     {
         yield 'before error';
         yield new SymfonyException('network read failed');
     }
 
     /** @return Generator<int, string> */
-    private static function withDelay(): Generator
+    private function withDelay(): Generator
     {
         yield 'start';
         usleep(3000);

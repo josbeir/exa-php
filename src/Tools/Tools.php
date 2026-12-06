@@ -33,7 +33,7 @@ class Tools
         return $this->registry[$name] = new Tool(
             $name,
             $description,
-            self::schema([
+            $this->schema([
                 'query' => ['type' => 'string', 'description' => 'Describe the information or pages to find.'],
                 'objective' => [
                     'type' => 'string',
@@ -71,7 +71,7 @@ class Tools
         return $this->registry[$name] = new Tool(
             $name,
             $description,
-            self::schema([
+            $this->schema([
                 'urls' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Absolute page URLs.'],
             ], ['urls']),
             function (stdClass $args) use ($config): SearchResponse {
@@ -109,7 +109,7 @@ class Tools
      * @param array<string, array<string, mixed>> $properties
      * @param list<string> $required
      */
-    private static function schema(array $properties, array $required): stdClass
+    private function schema(array $properties, array $required): stdClass
     {
         return (object) [
             'type' => 'object',

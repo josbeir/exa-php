@@ -57,7 +57,7 @@ final class Pagination
                 return;
             }
 
-            if ($next === null || $next === '' || isset($seen[$next])) {
+            if ($next === null || $next === '' || array_key_exists($next, $seen)) {
                 throw new ProtocolException('Exa did not advance the pagination cursor.');
             }
 

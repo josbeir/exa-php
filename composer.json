@@ -14,7 +14,8 @@
     },
     "require-dev": {
         "carthage-software/mago": "^1.61",
-        "phpunit/phpunit": "^13.4"
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -28,10 +29,13 @@
     },
     "scripts": {
         "format": "mago fmt",
+        "rector": "rector process",
+        "rector:check": "rector process --dry-run",
         "check": [
             "mago fmt --check",
             "mago lint",
             "mago analyze",
+            "@rector:check",
             "@docs"
         ],
         "docs": "@php tools/check-docs.php",

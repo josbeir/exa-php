@@ -14,7 +14,7 @@ Search the web, retrieve page contents, and get answers with citations from PHP 
 - Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](docs/agent.md) · [Monitors](docs/monitors.md)
 - Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](docs/tools.md)
 - Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](docs/transport.md)
-- Run concurrent requests through a custom async transport adapter in your application's event loop. [Async I/O and streaming](docs/transport.md#stream-and-close-a-response)
+- Use a custom transport for concurrent requests with AMPHP or Swoole. [Async I/O and streaming](docs/transport.md#stream-and-close-a-response)
 
 ## Install
 

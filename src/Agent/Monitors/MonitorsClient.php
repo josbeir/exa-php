@@ -17,7 +17,9 @@ use Generator;
 class MonitorsClient
 {
     public readonly EntitiesClient $entities;
+
     public readonly ChangesClient $changes;
+
     public readonly BacktestsClient $backtests;
 
     /** @internal */
@@ -40,9 +42,9 @@ class MonitorsClient
             $options = new RequestOptions(
                 $options?->timeoutMs,
                 $options?->cancellation,
-                $options?->body ?? [],
-                $options?->query ?? [],
-                ['Idempotency-Key' => $idempotencyKey, ...($options?->headers ?? [])],
+                $options->body ?? [],
+                $options->query ?? [],
+                ['Idempotency-Key' => $idempotencyKey, ...($options->headers ?? [])],
             );
         }
 
@@ -95,12 +97,12 @@ class MonitorsClient
     /** @return Generator<int, Monitor> Items across all pages. */
     public function listAll(?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
-        yield from Pagination::all(fn(?RequestOptions $request) => $this->list($page, $request), $page, $options);
+        yield from Pagination::all(fn(?RequestOptions $request): Page => $this->list($page, $request), $page, $options);
     }
 
     /** @return list<Monitor> All items collected into one list. */
     public function getAll(?PageOptions $page = null, ?RequestOptions $options = null): array
     {
-        return iterator_to_array($this->listAll($page, $options), false);
+        return iterator_to_array($this->listAll($page, $options), preserve_keys: false);
     }
 }

@@ -33,7 +33,7 @@ final class PollerTest extends TestCase
 
                     return false;
                 },
-                static fn(bool $done): bool => $done,
+                static fn(): bool => false,
                 new WaitOptions(40, 100),
                 new RequestOptions(50),
             );
@@ -52,7 +52,7 @@ final class PollerTest extends TestCase
         $this->expectException(CancelledException::class);
         $poller->until(
             static fn(): bool => false,
-            static fn(bool $done): bool => $done,
+            static fn(): bool => false,
             new WaitOptions(),
             new RequestOptions(cancellation: $cancel),
         );

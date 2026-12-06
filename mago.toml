@@ -5,10 +5,10 @@ paths = ["src", "tests", "tools", "docs/examples"]
 includes = ["vendor"]
 
 [linter]
-minimum-fail-level = "warning"
+minimum-fail-level = "note"
 
 [analyzer]
-minimum-fail-level = "warning"
+minimum-fail-level = "note"
 
 # Typed option constructors reflect the endpoint fields. Judge control flow
 # at the method boundary, independently of the size of the API surface.

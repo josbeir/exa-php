@@ -28,8 +28,8 @@ final class Wire
         try {
             /** @var mixed $value */
             $value = self::decode($body);
-        } catch (JsonException $exception) {
-            throw new ProtocolException('Exa returned invalid JSON.', previous: $exception);
+        } catch (JsonException $jsonException) {
+            throw new ProtocolException('Exa returned invalid JSON.', previous: $jsonException);
         }
 
         if (!$value instanceof stdClass) {

@@ -48,17 +48,17 @@ class OpenAITools
     public function handleToolCalls(stdClass|array $message, ?array $tools = null): array
     {
         $record = Tool::object($message);
-        if (isset($record->output) || is_array($message) && array_is_list($message)) {
+        if (($record->output ?? null) !== null || is_array($message) && array_is_list($message)) {
             return $this->responses->handleToolCalls($message, $tools);
         }
 
-        $items = Tool::records($record?->tool_calls ?? null);
+        $items = Tool::records($record->tool_calls ?? null);
         $results = [];
         foreach ($items as $call) {
-            $function = Tool::object($call?->function ?? null);
+            $function = Tool::object($call->function ?? null);
             if (
-                !is_string($call?->id ?? null)
-                || !is_string($function?->name ?? null)
+                !is_string($call->id ?? null)
+                || !is_string($function->name ?? null)
                 || !is_string($function->arguments ?? null)
             ) {
                 continue;

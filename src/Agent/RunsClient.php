@@ -42,7 +42,7 @@ class RunsClient
             '/agent/runs',
             $params->jsonSerialize(),
             $options,
-            betas: self::betas($params),
+            betas: $this->betas($params),
         ));
     }
 
@@ -54,16 +54,16 @@ class RunsClient
                 '/agent/runs',
                 $params->jsonSerialize(),
                 $options,
-                self::betas($params),
+                $this->betas($params),
             ),
-            self::readEvents(...),
+            $this->readEvents(...),
         );
     }
 
     /** Retrieve a run and any available output. */
     public function get(string $runId, ?RequestOptions $options = null): Run
     {
-        return Run::fromWire($this->api->json('GET', self::path($runId), options: $options));
+        return Run::fromWire($this->api->json('GET', $this->path($runId), options: $options));
     }
 
     /** @return Page<Run> One page of recent runs. */
@@ -78,31 +78,31 @@ class RunsClient
     /** @return Generator<int, Run> Runs across all pages. */
     public function listAll(?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
-        yield from Pagination::all(fn(?RequestOptions $request) => $this->list($page, $request), $page, $options);
+        yield from Pagination::all(fn(?RequestOptions $request): Page => $this->list($page, $request), $page, $options);
     }
 
     /** @return list<Run> Runs collected across all pages. */
     public function getAll(?PageOptions $page = null, ?RequestOptions $options = null): array
     {
-        return iterator_to_array($this->listAll($page, $options), false);
+        return iterator_to_array($this->listAll($page, $options), preserve_keys: false);
     }
 
     /** Cancel a run. */
     public function cancel(string $runId, ?RequestOptions $options = null): Run
     {
-        return Run::fromWire($this->api->json('POST', self::path($runId) . '/cancel', options: $options));
+        return Run::fromWire($this->api->json('POST', $this->path($runId) . '/cancel', options: $options));
     }
 
     /** Request a graceful stop so the Agent can return partial results. */
     public function stop(string $runId, ?RequestOptions $options = null): Run
     {
-        return Run::fromWire($this->api->json('POST', self::path($runId) . '/stop', options: $options));
+        return Run::fromWire($this->api->json('POST', $this->path($runId) . '/stop', options: $options));
     }
 
     /** Delete a stored run. */
     public function delete(string $runId, ?RequestOptions $options = null): DeletedResource
     {
-        return DeletedResource::fromWire($this->api->json('DELETE', self::path($runId), options: $options));
+        return DeletedResource::fromWire($this->api->json('DELETE', $this->path($runId), options: $options));
     }
 
     /** Wait until the run completes, fails, or is cancelled. */
@@ -110,7 +110,7 @@ class RunsClient
     {
         return $this->poller->until(
             fn(?RequestOptions $request): Run => $this->get($runId, $request),
-            static fn(Run $run): bool => in_array($run->status, ['completed', 'failed', 'cancelled'], true),
+            static fn(Run $run): bool => in_array($run->status, ['completed', 'failed', 'cancelled'], strict: true),
             $wait ?? new WaitOptions(),
             $options,
         );
@@ -135,7 +135,7 @@ class RunsClient
     }
 
     /** @return Generator<int, RunEvent> */
-    private static function readEvents(StreamingResponse $response): Generator
+    private function readEvents(StreamingResponse $response): Generator
     {
         foreach (Sse::frames($response->chunks()) as $frame) {
             if ($frame['event'] === null) {
@@ -155,16 +155,16 @@ class RunsClient
         }
     }
 
-    private static function path(string $id): string
+    private function path(string $id): string
     {
         return '/agent/runs/' . rawurlencode($id);
     }
 
     /** @return list<string> */
-    private static function betas(CreateRun $params): array
+    private function betas(CreateRun $params): array
     {
         return (
-            in_array($params->effort, [AgentEffort::Max, 'max'], true)
+            in_array($params->effort, [AgentEffort::Max, 'max'], strict: true)
                 ? [...$params->betas, self::MAX_EFFORT_BETA]
                 : $params->betas
         );

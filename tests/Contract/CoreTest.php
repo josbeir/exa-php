@@ -157,6 +157,7 @@ final class CoreTest extends TestCase
         $http = new QueueClient();
         $cancel = new Cancellation();
         $cancel->cancel();
+
         $exa = new Exa('key', new ClientOptions(httpClient: $http));
         try {
             $exa->search('topic', request: new RequestOptions(cancellation: $cancel));
@@ -191,11 +192,11 @@ final class CoreTest extends TestCase
         try {
             new Exa('key', new ClientOptions(httpClient: $http))->search('topic');
             self::fail('Expected ExaException.');
-        } catch (ExaException $exception) {
-            self::assertSame(403, $exception->statusCode);
-            self::assertSame('DENIED', $exception->errorCode);
-            self::assertSame('body-id', $exception->requestId);
-            self::assertSame('Access denied', $exception->getMessage());
+        } catch (ExaException $exaException) {
+            self::assertSame(403, $exaException->statusCode);
+            self::assertSame('DENIED', $exaException->errorCode);
+            self::assertSame('body-id', $exaException->requestId);
+            self::assertSame('Access denied', $exaException->getMessage());
         }
     }
 

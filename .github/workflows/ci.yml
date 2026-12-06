@@ -28,7 +28,7 @@ jobs:
           tools: composer:v2
       - run: composer validate --strict
       - run: composer install --prefer-dist --no-interaction
-      - name: Check formatting, lint, analysis, and docs
+      - name: Check formatting, lint, analysis, Rector, and docs
         run: composer check
         if: matrix.php == '8.4'
       - name: Run PHPUnit

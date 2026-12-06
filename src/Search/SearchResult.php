@@ -50,7 +50,7 @@ readonly class SearchResult implements JsonSerializable
     /** Return the full result, including fields added by the server. */
     public function jsonSerialize(): stdClass
     {
-        if ($this->raw !== null) {
+        if ($this->raw instanceof stdClass) {
             return clone $this->raw;
         }
 

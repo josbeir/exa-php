@@ -18,7 +18,9 @@ use LogicException;
 final class Stream implements IteratorAggregate
 {
     private ?StreamingResponse $response = null;
+
     private bool $started = false;
+
     private bool $closed = false;
 
     /**

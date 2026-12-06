@@ -67,7 +67,7 @@ final class AgentTest extends TestCase
         );
         self::assertSame('future-status', $all[0]->status ?? null);
         self::assertSame('two', $all[1]->id ?? null);
-        self::assertSame('cursor=start&limit=1', $http->requests[0]->getUri()->getQuery() ?? null);
+        self::assertSame('cursor=start&limit=1', $http->requests[0]->getUri()->getQuery());
         self::assertSame('cursor=next&limit=1', $http->last()->getUri()->getQuery());
         self::assertSame('yes', $http->last()->getHeaderLine('x-test'));
     }

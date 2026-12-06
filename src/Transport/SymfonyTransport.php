@@ -17,9 +17,9 @@ use Symfony\Contracts\HttpClient\ResponseInterface as SymfonyHttpResponse;
 use Throwable;
 
 /** @internal Default transport with request deadlines and incremental reads. */
-final class SymfonyTransport implements StreamingTransport
+final readonly class SymfonyTransport implements StreamingTransport
 {
-    private readonly HttpClientInterface $client;
+    private HttpClientInterface $client;
 
     public function __construct(?HttpClientInterface $client = null)
     {

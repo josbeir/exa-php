@@ -8,5 +8,6 @@ namespace Exa\Agent\Monitors;
 final class Beta
 {
     public const string PREVIEW = 'agent-monitors-2026-08-04';
+
     public const string PATH = '/agent/monitors';
 }

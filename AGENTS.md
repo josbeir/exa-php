@@ -53,8 +53,10 @@ docs/
 
 ## Tests and checks
 
+- Before handing off a change, run the CI quality checks, PHP test matrix, and coverage gate locally wherever available. Fix failures in scope and rerun the gates. Report any gate that could not be verified and confirm GitHub Actions is green when CI has run for the change.
 - Use PHPUnit unit tests for focused behavior, contract tests for request and response mapping, and local integration tests for real HTTP and streaming behavior. Keep the default suite independent of Exa credentials and external services.
-- Run `mago fmt --check`, `mago lint`, and `mago analyze` on source and tests. Configure Mago for PHP 8.4 and fail on warnings or errors without a baseline.
+- Run `mago fmt --check`, `mago lint`, and `mago analyze` on source and tests. Configure Mago for PHP 8.4 and require zero diagnostics without a baseline.
+- Run `composer rector:check` to preview Rector's PHP 8.4 and code-quality rules for `src/` and `tests/`. CI runs the same dry run through `composer check` on PHP 8.4. Use `composer rector` to apply the rules, then review the diff for public API and behavior changes before running the quality checks and tests.
 - Run PHPUnit on PHP 8.4, 8.5, and 8.6. Require at least **95.0% line coverage** across all of `src/`, including files the tests never load. Report branch coverage and explicitly test stream cleanup, cancellation, timeouts, and error handling.
 
 ## Documentation

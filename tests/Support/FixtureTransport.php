@@ -12,7 +12,9 @@ use Psr\Http\Message\RequestInterface;
 final class FixtureTransport implements StreamingTransport, StreamingResponse
 {
     public ?RequestInterface $request = null;
+
     public int $closeCount = 0;
+
     public int $chunkCount = 0;
 
     /** @param list<string> $bytes */

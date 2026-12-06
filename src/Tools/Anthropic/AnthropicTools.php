@@ -45,7 +45,7 @@ class AnthropicTools
         $results = [];
         foreach ($items as $call) {
             if (
-                ($call?->type ?? null) !== 'tool_use'
+                ($call->type ?? null) !== 'tool_use'
                 || !is_string($call->id ?? null)
                 || !is_string($call->name ?? null)
             ) {

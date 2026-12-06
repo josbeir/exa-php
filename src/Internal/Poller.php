@@ -10,16 +10,16 @@ use Exa\Exception\TimeoutException;
 use Exa\Transport\RequestOptions;
 
 /** @internal Polls a resource with a monotonic deadline. */
-final class Poller
+final readonly class Poller
 {
     /**
      * @param Closure(): float|null $clock Monotonic time in milliseconds.
      * @param Closure(int): void|null $sleep A sleep duration in milliseconds.
      */
     public function __construct(
-        private readonly ?Closure $clock = null,
-        private readonly ?Closure $sleep = null,
-        private readonly ?int $defaultTimeoutMs = null,
+        private ?Closure $clock = null,
+        private ?Closure $sleep = null,
+        private ?int $defaultTimeoutMs = null,
     ) {}
 
     /**
@@ -40,11 +40,11 @@ final class Poller
             }
 
             $options = new RequestOptions(
-                min($request?->timeoutMs ?? $this->defaultTimeoutMs ?? 2_147_483_647, max(1, (int) ceil($remaining))),
+                min($request->timeoutMs ?? $this->defaultTimeoutMs ?? 2_147_483_647, max(1, (int) ceil($remaining))),
                 $request?->cancellation,
-                $request?->body ?? [],
-                $request?->query ?? [],
-                $request?->headers ?? [],
+                $request->body ?? [],
+                $request->query ?? [],
+                $request->headers ?? [],
             );
             $result = $fetch($options);
             if ($terminal($result)) {
@@ -55,12 +55,13 @@ final class Poller
             while ($delay > 0) {
                 $request?->cancellation?->throwIfCancelled();
                 $interval = min($delay, 50);
-                if ($this->sleep === null) {
-                    usleep($interval * 1000);
-                } else {
-                    ($this->sleep)($interval);
-                }
                 $delay -= $interval;
+                if ($this->sleep instanceof Closure) {
+                    ($this->sleep)($interval);
+                    continue;
+                }
+
+                usleep($interval * 1000);
             }
         } while (true);
     }

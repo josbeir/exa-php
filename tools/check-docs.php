@@ -15,17 +15,17 @@ foreach ($files as $file) {
     preg_match_all('/^(\x60{3,})php\h*\R(.*?)^\1\h*$/ms', $text, $blocks, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
     foreach ($blocks as $block) {
         $code = $block[2][0];
-        $line = 1 + substr_count(substr($text, 0, $block[2][1]), "\n");
-        $error = lintPhp($code);
+        $line = 1 + substr_count(substr($text, offset: 0, length: $block[2][1]), needle: "\n");
+        $error = lint_php($code);
         if ($error !== null) {
             $errors[] = sprintf('%s:%d: %s', $file, $line, $error);
         }
     }
 
-    $prose = preg_replace('/^(\x60{3,})[^\r\n]*\R.*?^\1\h*$/ms', '', $text) ?? $text;
+    $prose = preg_replace('/^(\x60{3,})[^\r\n]*\R.*?^\1\h*$/ms', replacement: '', subject: $text) ?? $text;
     preg_match_all('/\]\(([^)]+)\)/', $prose, $links);
     foreach ($links[1] as $link) {
-        $target = explode('#', $link, 2)[0] ?? '';
+        $target = explode('#', $link, limit: 2)[0];
         if (
             $target !== ''
             && !preg_match('/^[a-z][a-z0-9+.-]*:\/\//i', $target)
@@ -43,7 +43,7 @@ foreach (paths($root . '/docs/examples/*.php') as $example) {
         continue;
     }
 
-    $error = lintPhp($code);
+    $error = lint_php($code);
     if ($error !== null) {
         $errors[] = $example . ': ' . $error;
     }
@@ -64,7 +64,7 @@ function paths(string $pattern): array
     return $files === false ? [] : $files;
 }
 
-function lintPhp(string $code): ?string
+function lint_php(string $code): ?string
 {
     $pipes = [];
     $process = proc_open([PHP_BINARY, '-n', '-l'], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $pipes);

@@ -45,7 +45,7 @@ class RunsClient
     public function listAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
         yield from Pagination::all(
-            fn(?RequestOptions $request) => $this->list($monitorId, $page, $request),
+            fn(?RequestOptions $request): Page => $this->list($monitorId, $page, $request),
             $page,
             $options,
         );
@@ -54,6 +54,6 @@ class RunsClient
     /** @return list<MonitorRun> All items collected into one list. */
     public function getAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): array
     {
-        return iterator_to_array($this->listAll($monitorId, $page, $options), false);
+        return iterator_to_array($this->listAll($monitorId, $page, $options), preserve_keys: false);
     }
 }

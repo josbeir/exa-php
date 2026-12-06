@@ -31,7 +31,7 @@ final class SearchStream
     ): Stream {
         return new Stream(
             static fn(): StreamingResponse => $api->open($path, $body, $options, $betas),
-            static fn(StreamingResponse $response) => self::read($api, $path, $response),
+            static fn(StreamingResponse $response): Generator => self::read($api, $path, $response),
         );
     }
 
@@ -63,7 +63,7 @@ final class SearchStream
                 continue;
             }
 
-            if ($payload === null) {
+            if (!$payload instanceof stdClass) {
                 continue;
             }
 
@@ -78,16 +78,16 @@ final class SearchStream
     {
         $choices = Wire::objects($payload->choices ?? null);
         $delta = Wire::object($choices[0]->delta ?? null);
-        $text = Wire::string($delta?->content ?? null);
+        $text = Wire::string($delta->content ?? null);
         $citations = array_map(SearchResult::fromWire(...), Wire::objects($payload->citations ?? null));
         $warnings = Wire::objects($payload->warnings ?? null);
         $decisions = SearchResponse::normalizeDecisions($payload->decisions ?? null);
-        if ($text !== null && $text !== '' || $citations !== [] || $warnings !== [] || $decisions !== null) {
+        if ($text !== null && $text !== '' || $citations !== [] || $warnings !== [] || $decisions instanceof stdClass) {
             yield new SearchChunk($text, $citations, $warnings, $decisions);
         }
 
         $cost = Wire::object($payload->costDollars ?? null);
-        if (is_float($cost?->total ?? null) || is_int($cost?->total ?? null)) {
+        if (is_float($cost->total ?? null) || is_int($cost->total ?? null)) {
             yield new SearchChunk(costDollars: $cost);
         }
     }
@@ -100,15 +100,15 @@ final class SearchStream
             ($payload->tag ?? null) === 'ERROR' => Wire::object($payload->payload ?? null),
             default => null,
         };
-        if ($event === null) {
+        if (!$event instanceof stdClass) {
             return;
         }
 
         $error = Wire::object($event->error ?? null);
         /** @var mixed $code */
-        $code = $error?->code ?? null;
+        $code = $error->code ?? null;
         throw new ExaException(
-            Wire::string($error?->message ?? null) ?? 'Exa reported a stream error.',
+            Wire::string($error->message ?? null) ?? 'Exa reported a stream error.',
             is_int($code) ? $code : 500,
             Wire::string($event->requestId ?? null) ?? ($id === '' ? null : $id),
             Wire::string($code),

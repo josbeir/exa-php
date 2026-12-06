@@ -13,6 +13,6 @@ class RunFailedException extends ExaException
     public function __construct(
         public readonly Run $run,
     ) {
-        parent::__construct(Wire::string($run->error?->message ?? null) ?? 'Exa Agent run ' . $run->id . ' failed.');
+        parent::__construct(Wire::string($run->error->message ?? null) ?? 'Exa Agent run ' . $run->id . ' failed.');
     }
 }

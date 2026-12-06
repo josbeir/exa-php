@@ -73,7 +73,8 @@ readonly class Tool implements JsonSerializable
             }
             if ($result->highlights !== []) {
                 $lines[] = "Highlights:\n" . implode("\n", $result->highlights);
-            } elseif ($result->text !== null && $result->text !== '') {
+            }
+            if ($result->highlights === [] && $result->text !== null && $result->text !== '') {
                 $lines[] = 'Text: ' . $result->text;
             }
 
@@ -85,9 +86,11 @@ readonly class Tool implements JsonSerializable
         $notes = [];
         if ($this->search) {
             foreach ($response->notices as $notice) {
-                if (is_string($notice->message ?? null)) {
-                    $notes[] = 'Note: ' . $notice->message;
+                if (!is_string($notice->message ?? null)) {
+                    continue;
                 }
+
+                $notes[] = 'Note: ' . $notice->message;
             }
         }
 
@@ -99,8 +102,8 @@ readonly class Tool implements JsonSerializable
     {
         try {
             return $this->format($this->execute($args));
-        } catch (Throwable $exception) {
-            return 'Error: ' . $exception->getMessage();
+        } catch (Throwable $throwable) {
+            return 'Error: ' . $throwable->getMessage();
         }
     }
 
@@ -116,7 +119,7 @@ readonly class Tool implements JsonSerializable
 
         return array_values(array_filter(
             array_map(self::object(...), $value),
-            static fn(?stdClass $item): bool => $item !== null,
+            static fn(?stdClass $item): bool => $item instanceof stdClass,
         ));
     }
 

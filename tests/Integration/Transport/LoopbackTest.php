@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Exa\Tests\Integration\Transport;
 
+use Closure;
 use Exa\ClientOptions;
 use Exa\Exa;
 use Exa\Exception\CancelledException;
@@ -16,7 +17,7 @@ final class LoopbackTest extends TestCase
 {
     public function testIncrementalReadCancellationAndStartupDeadline(): void
     {
-        $probe = self::trySocket(static fn() => stream_socket_server('tcp://127.0.0.1:0'));
+        $probe = $this->trySocket(static fn() => stream_socket_server('tcp://127.0.0.1:0'));
         if ($probe === false) {
             if (getenv('EXA_REQUIRE_LOOPBACK') === '1') {
                 self::fail('Loopback sockets are required in integration CI.');
@@ -24,11 +25,12 @@ final class LoopbackTest extends TestCase
             self::markTestSkipped('This environment blocks loopback sockets.');
         }
 
-        $address = stream_socket_get_name($probe, false);
+        $address = stream_socket_get_name($probe, remote: false);
         fclose($probe);
         self::assertIsString($address);
         $router = __DIR__ . '/../../Fixture/Transport/router.php';
         $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+        $pipes = [];
         $server = proc_open(
             [PHP_BINARY, '-d', 'output_buffering=0', '-S', $address, $router],
             [
@@ -41,7 +43,7 @@ final class LoopbackTest extends TestCase
         self::assertIsResource($server);
         try {
             for ($attempt = 0; $attempt < 50; $attempt++) {
-                $connection = self::trySocket(static fn() => stream_socket_client('tcp://' . $address, timeout: 0.02));
+                $connection = $this->trySocket(static fn() => stream_socket_client('tcp://' . $address, timeout: 0.02));
                 if (is_resource($connection)) {
                     fclose($connection);
                     break;
@@ -84,7 +86,7 @@ final class LoopbackTest extends TestCase
      * @param \Closure(): (resource|false) $open
      * @return resource|false
      */
-    private static function trySocket(\Closure $open): mixed
+    private function trySocket(Closure $open): mixed
     {
         set_error_handler(static fn(): bool => true, E_WARNING);
         try {
