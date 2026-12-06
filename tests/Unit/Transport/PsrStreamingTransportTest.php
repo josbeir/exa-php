@@ -35,6 +35,17 @@ final class PsrStreamingTransportTest extends TestCase
         self::assertFalse($response->getBody()->isReadable());
     }
 
+    public function testYieldsCompleteLinesAndBoundsUnterminatedChunks(): void
+    {
+        $longLine = str_repeat('a', times: 8192);
+        $response = new Response(body: "data: first\n\n" . $longLine . 'last');
+        $transport = new PsrStreamingTransport(static fn(): ResponseInterface => $response);
+        $stream = $transport->open(new Request('GET', 'https://example.test/'), new RequestContext(null, null));
+
+        self::assertSame(["data: first\n", "\n", $longLine, 'last'], iterator_to_array($stream->chunks()));
+        $stream->close();
+    }
+
     public function testClosesResponseWhenCancelledDuringOpening(): void
     {
         $cancellation = new Cancellation();

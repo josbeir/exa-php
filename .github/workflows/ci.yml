@@ -41,8 +41,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - client: Guzzle
-            packages: guzzlehttp/guzzle
+          - client: Guzzle 7
+            packages: guzzlehttp/guzzle:^7
             other-package: symfony/http-client
           - client: Symfony
             packages: symfony/http-client nyholm/psr7
@@ -87,6 +87,48 @@ jobs:
               throw new RuntimeException('The discovered HTTP client did not return the loopback result.');
           }
           PHP
+      - name: Stream a chunked response with Guzzle
+        if: matrix.client == 'Guzzle 7'
+        run: |
+          cd "$RUNNER_TEMP/exa-consumer"
+          coproc CHUNKED_SERVER { exec php "$GITHUB_WORKSPACE/tests/Fixture/Transport/chunked-sse.php"; }
+          server=$CHUNKED_SERVER_PID
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          read -r base_url <&"${CHUNKED_SERVER[0]}"
+          php /dev/stdin "$base_url" <<'PHP'
+          <?php
+          use Exa\ClientOptions;
+          use Exa\Exa;
+          use Exa\Transport\PsrStreamingTransport;
+          use GuzzleHttp\Client;
+          use Psr\Http\Message\RequestInterface;
+          use Psr\Http\Message\ResponseInterface;
+
+          require 'vendor/autoload.php';
+          $http = new Client();
+          $adapter = new PsrStreamingTransport(static fn(RequestInterface $request): ResponseInterface => $http->send(
+              $request,
+              ['stream' => true, 'allow_redirects' => false, 'http_errors' => false],
+          ));
+          $exa = new Exa('fixture-key', new ClientOptions(baseUrl: $argv[1], streamingTransport: $adapter));
+          $stream = $exa->streamSearch('fixture query');
+          $started = hrtime(true);
+          $events = [];
+          try {
+              foreach ($stream as $chunk) {
+                  if ($events === [] && (hrtime(true) - $started) / 1e6 >= 500) {
+                      throw new RuntimeException('Guzzle buffered the first event in a chunked response.');
+                  }
+                  $events[] = $chunk->content;
+              }
+          } finally {
+              $stream->close();
+          }
+          if ($events !== ['first', 'second']) {
+              throw new RuntimeException('Guzzle did not deliver both events in order.');
+          }
+          PHP
+          wait "$server"
 
   docs:
     name: Documentation site
