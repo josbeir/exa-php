@@ -1,26 +1,39 @@
-# Exa PHP SDK
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/exa-logo-white.svg" />
+    <img src="docs/public/exa-logo-blue.svg" width="208" height="58" alt="Exa logo" />
+  </picture>
+</p>
 
-![Packagist: unpublished](https://img.shields.io/badge/Packagist-unpublished-lightgrey?logo=packagist)
-[![Mago checked](https://img.shields.io/badge/Mago-checked-2e8540)](https://github.com/josbeir/exa-php/actions/workflows/ci.yml)
-[![Codecov](https://codecov.io/gh/josbeir/exa-php/graph/badge.svg?branch=main)](https://app.codecov.io/gh/josbeir/exa-php)
-[![Quality gates](https://github.com/josbeir/exa-php/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/josbeir/exa-php/actions/workflows/ci.yml)
+<h1 align="center">Exa PHP SDK</h1>
 
-Search the web, retrieve page contents, and get answers with citations from PHP 8.4+. This is a community SDK for the [Exa API](https://exa.ai/docs).
+<p align="center">
+  <img src="https://img.shields.io/badge/Packagist-unpublished-lightgrey?logo=packagist" alt="Packagist: unpublished" />
+  <a href="https://github.com/josbeir/exa-php/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/Mago-checked-2e8540" alt="Mago checked" /></a>
+  <a href="https://app.codecov.io/gh/josbeir/exa-php"><img src="https://codecov.io/gh/josbeir/exa-php/graph/badge.svg?branch=main" alt="Codecov" /></a>
+  <a href="https://github.com/josbeir/exa-php/actions/workflows/ci.yml"><img src="https://github.com/josbeir/exa-php/actions/workflows/ci.yml/badge.svg?branch=main" alt="Quality gates" /></a>
+</p>
+
+Search the web, retrieve page contents, and get answers with citations from PHP 8.4+. This community SDK for the Exa API aims for feature parity with Exa’s official JavaScript SDK. [Introduction](https://josbeir.github.io/exa-php/introduction.html) · [Official JavaScript SDK](https://github.com/exa-labs/exa-js)
 
 ## Features
 
-- Search with filters, highlights, and structured output, or extract text and summaries from known URLs. [Search](docs/search.md) · [Contents](docs/contents.md)
-- Get answers with citations, stream Search and Answer responses, and follow live Agent events. [Answer](docs/answer.md) · [Streaming](docs/transport.md#stream-and-close-a-response)
-- Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](docs/agent.md) · [Monitors](docs/monitors.md)
-- Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](docs/tools.md)
-- Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](docs/transport.md)
-- Use a custom transport for concurrent requests with AMPHP or Swoole. [Async I/O and streaming](docs/transport.md#stream-and-close-a-response)
+- Search with filters, highlights, and structured output, or extract text and summaries from known URLs. [Search](https://josbeir.github.io/exa-php/search.html) · [Contents](https://josbeir.github.io/exa-php/contents.html)
+- Get answers with citations, stream Search and Answer responses, and follow live Agent events. [Answer](https://josbeir.github.io/exa-php/answer.html) · [Streaming](https://josbeir.github.io/exa-php/streaming.html)
+- Run research with Exa Agent, schedule recurring searches, and track entity changes with beta Agent Monitors. [Agent](https://josbeir.github.io/exa-php/agent.html) · [Monitors](https://josbeir.github.io/exa-php/monitors.html)
+- Use Exa tools with OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages. [Tool helpers](https://josbeir.github.io/exa-php/tools.html)
+- Supply a custom PSR-18 HTTP client, configure deadlines and cancellation, and iterate through results one page at a time. [Transport](https://josbeir.github.io/exa-php/transport.html)
+- Use a custom transport for concurrent requests with AMPHP or Swoole. [Custom streaming adapters](https://josbeir.github.io/exa-php/transport.html#use-a-custom-streaming-adapter)
 
 ## Install
 
-From a checkout, run `composer install`. If your application uses a Composer repository that provides the package, require it by name.
+Once the first release is available on Packagist, install it with Composer.
 
-    composer require josbeir/exa-php
+```bash
+composer require josbeir/exa-php
+```
+
+Follow the [quickstart](https://josbeir.github.io/exa-php/quickstart.html) to make your first request.
 
 ## Run a search
 
@@ -50,4 +63,15 @@ foreach ($response->results as $result) {
 }
 ```
 
-See the [SDK documentation](docs/README.md) for all supported workflows and the [official Exa docs](https://exa.ai/docs) for the service reference.
+Browse the [documentation site](https://josbeir.github.io/exa-php/). For the service reference, see the [official Exa docs](https://exa.ai/docs).
+
+## Preview the docs
+
+With Node.js 22.12 or later, run these commands from the repository root.
+
+```bash
+npm --prefix docs ci
+npm --prefix docs run dev
+```
+
+Use `npm --prefix docs run build` to build the static site into `docs/.vitepress/dist/`.

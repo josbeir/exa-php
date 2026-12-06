@@ -1,16 +1,16 @@
-# Use Exa from PHP
+# Exa PHP guides
 
-Use this community SDK to call Exa from a PHP 8.4+ application. See the [official Exa docs](https://exa.ai/docs) for the service reference.
+Use the community SDK to [search the web](search.md), [extract page contents](contents.md), or [get a cited answer](answer.md) from PHP.
 
-- [Quickstart](quickstart.md) gets you from an API key to the first result.
-- [Search](search.md) finds web pages and returns excerpts or structured output.
-- [Contents](contents.md) extracts content from URLs you already have.
-- [Answer](answer.md) returns an answer backed by web citations.
-- [Agent](agent.md) runs deeper research and returns structured output.
-- [Monitors](monitors.md) covers scheduled searches and beta Agent Monitors.
-- [Tool helpers](tools.md) connects Exa to OpenAI, Anthropic, or your own tool runner.
-- [Transport](transport.md) covers streaming, request options, pagination, and errors.
+| I want to… | Start here |
+| --- | --- |
+| Understand the SDK’s scope and compatibility goals | [Introduction](introduction.md) |
+| Install the SDK and try it with an API key | [Quickstart](quickstart.md) |
+| Run a multi-step research task | [Agent](agent.md) |
+| Track new results or changes over time | [Monitors](monitors.md) |
+| Let a model decide when to search | [Tool calling](tools.md) |
+| Read an answer as it arrives | [Streaming](streaming.md) |
+| Configure my HTTP client or page through results | [HTTP and pagination](transport.md) |
+| Diagnose failed requests or partial results | [Errors and warnings](errors.md) |
 
-## PHP client behavior
-
-The calling application supplies credentials and any base URL override. Use `createStream()` to start an Agent run with streaming. The Agent Monitors client includes the required beta header. The `rawRequest()` method returns a buffered PSR-7 response.
+Exa PHP requires PHP 8.4 or later. For service behavior, rate limits, and API fields, see the [official Exa documentation](https://exa.ai/docs).
