@@ -1,0 +1,48 @@
+{
+    "name": "josbeir/exa-php",
+    "description": "A framework-agnostic PHP SDK for the Exa API",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "nyholm/psr7": "^1.8",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.1",
+        "psr/http-message": "^2.0",
+        "symfony/http-client": "^7.4 || ^8.0",
+        "symfony/http-client-contracts": "^3.6"
+    },
+    "require-dev": {
+        "carthage-software/mago": "^1.61",
+        "phpunit/phpunit": "^13.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Exa\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Exa\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "format": "mago fmt",
+        "check": [
+            "mago fmt --check",
+            "mago lint",
+            "mago analyze",
+            "@docs"
+        ],
+        "docs": "@php tools/check-docs.php",
+        "test": "phpunit",
+        "coverage": [
+            "phpunit --coverage-html build/coverage --coverage-clover build/clover.xml",
+            "@php tools/check-coverage.php build/clover.xml"
+        ],
+        "coverage:branch": "phpunit --branch-coverage --coverage-text=build/branches.txt --only-summary-for-coverage-text"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

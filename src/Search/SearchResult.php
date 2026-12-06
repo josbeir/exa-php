@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Exa\Search;
+
+use Exa\Internal\Wire;
+use JsonSerializable;
+use stdClass;
+
+/** A source returned by Search, Contents, or Answer. */
+readonly class SearchResult implements JsonSerializable
+{
+    /**
+     * @param list<string> $highlights
+     * @param list<SearchResult> $subpages
+     */
+    public function __construct(
+        public string $url,
+        public ?string $title = null,
+        public ?string $id = null,
+        public ?string $publishedDate = null,
+        public ?string $author = null,
+        public ?string $text = null,
+        public array $highlights = [],
+        public ?string $summary = null,
+        public array $subpages = [],
+        public ?stdClass $extras = null,
+        private ?stdClass $raw = null,
+    ) {}
+
+    /** @internal Decode a source while retaining its full server representation. */
+    public static function fromWire(stdClass $value): self
+    {
+        return new self(
+            Wire::requiredString($value->url ?? null, 'url'),
+            Wire::string($value->title ?? null),
+            Wire::string($value->id ?? null),
+            Wire::string($value->publishedDate ?? null),
+            Wire::string($value->author ?? null),
+            Wire::string($value->text ?? null),
+            Wire::strings($value->highlights ?? null),
+            Wire::string($value->summary ?? null),
+            array_map(self::fromWire(...), Wire::objects($value->subpages ?? null)),
+            Wire::object($value->extras ?? null),
+            $value,
+        );
+    }
+
+    /** Return the full result, including fields added by the server. */
+    public function jsonSerialize(): stdClass
+    {
+        if ($this->raw !== null) {
+            return clone $this->raw;
+        }
+
+        $values = get_object_vars($this);
+        unset($values['raw']);
+
+        return Wire::present($values);
+    }
+}

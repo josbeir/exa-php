@@ -1,0 +1,7 @@
+: keepalive
+
+data: {"choices":[{"delta":{"content":"first"}}]}
+
+data: {"type":"error","error":{"message":"stream failed","tag":"SEARCH_FAILED"},"requestId":"search-failure"}
+
+: closing connection

@@ -1,0 +1,21 @@
+php-version = "8.4"
+
+[source]
+paths = ["src", "tests", "tools", "docs/examples"]
+includes = ["vendor"]
+
+[linter]
+minimum-fail-level = "warning"
+
+[analyzer]
+minimum-fail-level = "warning"
+
+# Typed option constructors reflect the endpoint fields. Judge control flow
+# at the method boundary, independently of the size of the API surface.
+[linter.rules]
+excessive-parameter-list = { threshold = 18 }
+cyclomatic-complexity = { threshold = 90 }
+kan-defect = { threshold = 3.2 }
+too-many-methods = { threshold = 20 }
+literal-named-argument = { level = "help" }
+no-isset = { level = "help" }

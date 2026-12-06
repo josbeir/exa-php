@@ -1,0 +1,18 @@
+{
+  "requestId": "search-1",
+  "results": [
+    {
+      "id": "https://example.test/article",
+      "url": "https://example.test/article",
+      "title": "Article",
+      "highlights": ["An excerpt."],
+      "summary": "A summary.",
+      "subpages": [{"url":"https://example.test/related"}]
+    }
+  ],
+  "statuses": [{"id":"unavailable","status":"error","error":{"tag":"SOURCE_NOT_AVAILABLE"}}],
+  "notices": [{"message":"Filters were relaxed."}],
+  "warnings": [{"code":"FUTURE_WARNING","path":"/type","message":"Review this setting."}],
+  "decisions": {"answers":{"known":{"type":"choice","choice":"yes"},"future":{"type":"new","value":12},"invalid":null}},
+  "costDollars": {"total":0.01}
+}
