@@ -1,6 +1,6 @@
 # Configure HTTP and pagination
 
-The bundled transport opens HTTP connections and reads responses synchronously. Start with `new Exa($key)`. Add client options when you need different deadlines, custom HTTP clients, or request overrides.
+Start with `new Exa($key)` to discover an installed PSR-18 client and PSR-17 factories. Use `ClientOptions` to pass instances your application has already configured. [Choose an HTTP client](quickstart.md) · [PHP-HTTP Discovery](https://docs.php-http.org/en/latest/discovery.html)
 
 ## Set client defaults
 
@@ -19,7 +19,7 @@ The base URL defaults to `https://api.exa.ai`. Supply a key from your applicatio
 
 ### Supply a PSR-18 client
 
-If your application already has a `Psr\Http\Client\ClientInterface`, pass it as `httpClient`. Optional `requestFactory` and `streamFactory` settings let your application supply its own PSR-17 factories.
+Pass your application's `Psr\Http\Client\ClientInterface` as `httpClient`. You can also supply `requestFactory` and `streamFactory`. The SDK discovers each omitted implementation independently.
 
 ```php
 <?php
@@ -30,7 +30,27 @@ use Exa\Exa;
 $exa = new Exa($key, new ClientOptions(httpClient: $httpClient));
 ```
 
-The PSR-18 client handles buffered requests. It controls its in-flight timeout and cancellation behavior. To stream with this setup, also supply a `streamingTransport`.
+The PSR-18 client controls redirect policy and in-flight timeouts. Configure both in your application. For SSE, also supply a `streamingTransport`. [Streaming](streaming.md)
+
+### Use CakePHP’s HTTP client
+
+Pass CakePHP’s native PSR-18 client and PSR-17 factories explicitly. [CakePHP HTTP client](https://book.cakephp.org/5.x/core-libraries/httpclient.html)
+
+```php
+<?php
+
+use Cake\Http\Client;
+use Cake\Http\RequestFactory;
+use Cake\Http\StreamFactory;
+use Exa\ClientOptions;
+use Exa\Exa;
+
+$exa = new Exa($key, new ClientOptions(
+    httpClient: new Client(['redirect' => false]),
+    requestFactory: new RequestFactory(),
+    streamFactory: new StreamFactory(),
+));
+```
 
 ## Override one request
 
@@ -54,7 +74,9 @@ $response = $exa->search('Municipal climate adaptation plans', request: new Requ
 | `query` | Overrides query parameters. `null` removes a parameter |
 | `headers` | Overrides headers case-insensitively. `null` removes a header |
 
-Use typed endpoint options where available. The SDK controls the wire fields required by a streaming method. For the bundled transport, a buffered deadline covers the full response, and a streaming deadline covers startup.
+The SDK checks deadlines and cancellation before and after a buffered call. Set your HTTP client's network timeout to bound a call while it waits on I/O. Streaming adapters receive a `RequestContext` with the remaining startup budget and cancellation signal.
+
+The SDK sends the API key as `Authorization: Bearer`. If your proxy requires an `x-api-key` header, pass that header through `RequestOptions`. [Exa authentication](https://exa.ai/docs/reference/search#authorizations)
 
 ## Stream and close a response
 
@@ -62,7 +84,7 @@ Use [Streaming](streaming.md) for examples of reading, cancelling, and closing a
 
 ### Use a custom streaming adapter
 
-Implement `Exa\Transport\StreamingTransport` and pass it as `ClientOptions::$streamingTransport`. `open()` receives a PSR-7 request and a `RequestContext`. It returns a `StreamingResponse` with the status and headers available. Its `chunks()` method yields incremental bytes. Its `close()` method releases the response and supports repeated calls.
+Use `PsrStreamingTransport` with a callback that opens a live PSR-7 response, or implement `StreamingTransport` to control how bytes arrive. Pass the adapter as `ClientOptions::$streamingTransport`. `open()` receives a PSR-7 request and a `RequestContext`. It returns a `StreamingResponse` with the status and headers available. Its `chunks()` method yields incremental bytes. Its `close()` method releases the response and supports repeated calls.
 
 Check the context while waiting for I/O and close the connection on failure. To run concurrent requests or streams with AMPHP or Swoole, see [Async I/O](async.md).
 

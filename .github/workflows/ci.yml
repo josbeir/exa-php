@@ -34,6 +34,60 @@ jobs:
       - name: Run PHPUnit
         run: composer test
 
+  consumer:
+    name: Consumer install (${{ matrix.client }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - client: Guzzle
+            packages: guzzlehttp/guzzle
+            other-package: symfony/http-client
+          - client: Symfony
+            packages: symfony/http-client nyholm/psr7
+            other-package: guzzlehttp/guzzle
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - name: Install SDK with the application’s HTTP client
+        env:
+          CLIENT_PACKAGES: ${{ matrix.packages }}
+        run: |
+          mkdir "$RUNNER_TEMP/exa-consumer"
+          cd "$RUNNER_TEMP/exa-consumer"
+          composer init --name exa/consumer --no-interaction
+          composer config repositories.exa path "$GITHUB_WORKSPACE"
+          composer config allow-plugins.php-http/discovery false
+          read -ra packages <<< "$CLIENT_PACKAGES"
+          composer require 'josbeir/exa-php-sdk:@dev' "${packages[@]}" --no-interaction --no-progress
+      - name: Send a request using discovery
+        env:
+          OTHER_HTTP_CLIENT: ${{ matrix.other-package }}
+        run: |
+          cd "$RUNNER_TEMP/exa-consumer"
+          php -S 127.0.0.1:8789 "$GITHUB_WORKSPACE/tests/Fixture/Transport/router.php" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:8789/search > /dev/null
+          php /dev/stdin "$OTHER_HTTP_CLIENT" <<'PHP'
+          <?php
+          require 'vendor/autoload.php';
+          if (Composer\InstalledVersions::isInstalled($argv[1])) {
+              throw new RuntimeException('The SDK pulled in an extra HTTP client.');
+          }
+          $exa = new Exa\Exa('fixture-key', new Exa\ClientOptions(baseUrl: 'http://127.0.0.1:8789'));
+          if (($exa->search('fixture query')->results[0]->url ?? null) !== 'https://example.test/loopback') {
+              throw new RuntimeException('The discovered HTTP client did not return the loopback result.');
+          }
+          PHP
+
   docs:
     name: Documentation site
     runs-on: ubuntu-latest
@@ -123,7 +177,7 @@ jobs:
   deploy-docs:
     name: Deploy documentation to GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.fork
-    needs: [docs, test, coverage]
+    needs: [docs, test, consumer, coverage]
     runs-on: ubuntu-latest
     permissions:
       pages: write

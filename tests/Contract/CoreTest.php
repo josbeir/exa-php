@@ -44,7 +44,7 @@ final class CoreTest extends TestCase
         );
         $result = $exa->search('topic');
         self::assertSame('https://proxy.example.test/exa/search', (string) $http->last()->getUri());
-        self::assertSame('explicit-key', $http->last()->getHeaderLine('x-api-key'));
+        self::assertSame('Bearer explicit-key', $http->last()->getHeaderLine('authorization'));
         /** @var mixed $contents */
         $contents = $http->json()->contents;
         self::assertInstanceOf(stdClass::class, $contents);
@@ -123,6 +123,7 @@ final class CoreTest extends TestCase
         $http = new QueueClient()
             ->enqueue('{}')
             ->enqueue('{}')
+            ->enqueue('{}')
             ->enqueue('{}');
         $calls = 0;
         $provider = static function (RequestContext $context) use (&$calls): string {
@@ -133,12 +134,16 @@ final class CoreTest extends TestCase
         $exa = new Exa($provider, new ClientOptions(httpClient: $http));
         $first = $exa->rawRequest('/one', 'GET');
         self::assertSame('{}', (string) $first->getBody());
-        self::assertSame('key-1', $http->last()->getHeaderLine('x-api-key'));
+        self::assertSame('Bearer key-1', $http->last()->getHeaderLine('authorization'));
         $exa->rawRequest('/two', options: new RequestOptions(headers: ['X-API-KEY' => null, 'User-Agent' => 'custom']));
         self::assertFalse($http->last()->hasHeader('x-api-key'));
+        self::assertFalse($http->last()->hasHeader('authorization'));
         self::assertSame('custom', $http->last()->getHeaderLine('user-agent'));
         $exa->rawRequest('/three', options: new RequestOptions(headers: ['Authorization' => 'Bearer explicit']));
         self::assertSame('Bearer explicit', $http->last()->getHeaderLine('authorization'));
+        $exa->rawRequest('/four', options: new RequestOptions(headers: ['X-API-KEY' => 'override']));
+        self::assertSame('override', $http->last()->getHeaderLine('x-api-key'));
+        self::assertFalse($http->last()->hasHeader('authorization'));
         self::assertSame(1, $calls);
     }
 
@@ -148,7 +153,7 @@ final class CoreTest extends TestCase
         $exa = new Exa('chosen-key', new ClientOptions(httpClient: $http));
         $exa->search('topic');
 
-        self::assertSame('chosen-key', $http->last()->getHeaderLine('x-api-key'));
+        self::assertSame('Bearer chosen-key', $http->last()->getHeaderLine('authorization'));
         self::assertSame('https://api.exa.ai/search', (string) $http->last()->getUri());
     }
 

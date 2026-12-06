@@ -1,6 +1,6 @@
 # Run requests concurrently
 
-The default Exa PHP transport runs synchronously. In an async application, supply an HTTP client or streaming adapter that can yield control to your runtime while it waits on network I/O. Calls such as `search()` still return a `SearchResponse` to the calling task.
+In an async application, supply an HTTP client or streaming adapter that can yield control to your runtime while it waits on network I/O. Calls such as `search()` still return a `SearchResponse` to the calling task.
 
 | What you want to run concurrently | Configure |
 | --- | --- |
@@ -14,7 +14,7 @@ A generator lets you read one chunk or item at a time. Concurrency comes from th
 AMPHP uses PHP Fibers and the Revolt event loop. Install its PSR-18 adapter in your application alongside Exa PHP. [AMPHP concurrency](https://amphp.org/amp) · [AMPHP PSR-18 adapter](https://github.com/amphp/http-client-psr7)
 
 ```bash
-composer require amphp/http-client-psr7
+composer require amphp/http-client-psr7 nyholm/psr7
 ```
 
 Pass your API key as `$key`, as in the [quickstart](quickstart.md). Schedule both searches with `async()` and await their results together.

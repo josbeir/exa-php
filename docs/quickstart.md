@@ -4,11 +4,25 @@ Install Exa PHP, pass in an API key, and print the links and excerpts from a sea
 
 ## 1. Install the package
 
-You need PHP 8.4 or later and Composer. Run this from your project directory.
+You need PHP 8.4 or later, Composer, a PSR-18 HTTP client, and PSR-17 request and stream factories. If your application already has compatible implementations, install just the SDK. Otherwise, install it with one of these HTTP stacks.
 
-```bash
+::: code-group
+
+```bash [Existing PSR client]
 composer require josbeir/exa-php-sdk
 ```
+
+```bash [Guzzle]
+composer require josbeir/exa-php-sdk guzzlehttp/guzzle
+```
+
+```bash [Symfony HTTP Client]
+composer require josbeir/exa-php-sdk symfony/http-client nyholm/psr7
+```
+
+:::
+
+The SDK can discover installed implementations or use the ones you pass in `ClientOptions`. For server-sent events, configure a streaming transport. [Configure HTTP](transport.md) · [Configure streaming](streaming.md)
 
 ## 2. Add an API key
 

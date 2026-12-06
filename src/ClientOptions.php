@@ -15,7 +15,11 @@ use stdClass;
 readonly class ClientOptions
 {
     /**
-     * @param int|null $timeoutMs Default HTTP deadline in milliseconds.
+     * @param int|null $timeoutMs Default SDK deadline in milliseconds. Configure in-flight timeouts in your HTTP client.
+     * @param ClientInterface|null $httpClient PSR-18 client for buffered requests. The SDK discovers an installed client when omitted.
+     * @param StreamingTransport|null $streamingTransport Adapter for opening a live response when using streaming methods.
+     * @param RequestFactoryInterface|null $requestFactory PSR-17 request factory. The SDK discovers an installed factory when omitted.
+     * @param StreamFactoryInterface|null $streamFactory PSR-17 stream factory. The SDK discovers an installed factory when omitted.
      * @param Closure(stdClass, string, string, ?string): void|false|null $warnings Warning callback, or false to silence logging.
      */
     public function __construct(

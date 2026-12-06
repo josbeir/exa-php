@@ -10,8 +10,13 @@ use Exa\Exa;
 use Exa\Exception\CancelledException;
 use Exa\Exception\TimeoutException;
 use Exa\Transport\Cancellation;
+use Exa\Transport\PsrStreamingTransport;
+use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpClient\Psr18Client;
 
 final class LoopbackTest extends TestCase
 {
@@ -54,6 +59,16 @@ final class LoopbackTest extends TestCase
 
             $client = new Exa('key', new ClientOptions(baseUrl: 'http://' . $address));
             self::assertSame('https://example.test/loopback', $client->search('query')->results[0]->url ?? null);
+            $httpClient = new Psr18Client()->withOptions(['buffer' => false, 'max_redirects' => 0]);
+            $client = new Exa('key', new ClientOptions(baseUrl: 'http://'
+            . $address, streamingTransport: new PsrStreamingTransport(
+                static fn(
+                    RequestInterface $request,
+                    RequestContext $context,
+                ): ResponseInterface => $httpClient->withOptions([
+                    'timeout' => ceil(($context->remainingSeconds() ?? 1) * 1000) / 1000,
+                ])->sendRequest($request),
+            )));
             $cancel = new Cancellation();
             $stream = $client->streamSearch(
                 'query',
@@ -71,11 +86,16 @@ final class LoopbackTest extends TestCase
             } catch (CancelledException) {
                 self::assertFalse($iterator->valid());
             }
-            $this->expectException(TimeoutException::class);
             $slow = $client->streamSearch('query', request: new RequestOptions(timeoutMs: 20, query: [
                 'scenario' => 'startup-delay',
             ]));
-            $slow->getIterator()->rewind();
+            $started = hrtime(true);
+            try {
+                $slow->getIterator()->rewind();
+                self::fail('Expected the configured HTTP client to enforce the startup deadline.');
+            } catch (TimeoutException) {
+                self::assertLessThan(275, (hrtime(true) - $started) / 1e6);
+            }
         } finally {
             proc_terminate($server);
             proc_close($server);
