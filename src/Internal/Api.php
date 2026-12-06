@@ -11,16 +11,17 @@ use Exa\Exception\TransportException;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
 use Exa\Transport\StreamingResponse;
-use Exa\Transport\StreamingTransport;
-use Exa\Transport\SymfonyTransport;
+use Exa\Transport\TransportDiscovery;
 use InvalidArgumentException;
 use JsonException;
 use LogicException;
-use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
+use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamFactoryInterface;
+use RuntimeException;
 use SensitiveParameter;
 use stdClass;
 use Throwable;
@@ -28,11 +29,11 @@ use Throwable;
 /** @internal Builds requests and interprets the shared HTTP response envelope. */
 final class Api
 {
-    private readonly ?SymfonyTransport $defaultTransport;
+    private readonly RequestFactoryInterface $requestFactory;
 
-    private readonly ?StreamingTransport $streaming;
+    private readonly StreamFactoryInterface $streamFactory;
 
-    private readonly Psr17Factory $psr17;
+    private ?ClientInterface $httpClient;
 
     private readonly string $baseUrl;
 
@@ -65,9 +66,9 @@ final class Api
 
         new RequestOptions(timeoutMs: $options->timeoutMs);
         $this->baseUrl = rtrim($options->baseUrl, characters: '/');
-        $this->psr17 = new Psr17Factory();
-        $this->defaultTransport = $options->httpClient instanceof ClientInterface ? null : new SymfonyTransport();
-        $this->streaming = $options->streamingTransport ?? $this->defaultTransport;
+        $this->requestFactory = $options->requestFactory ?? TransportDiscovery::requestFactory();
+        $this->streamFactory = $options->streamFactory ?? TransportDiscovery::streamFactory();
+        $this->httpClient = $options->httpClient;
     }
 
     /**
@@ -108,21 +109,22 @@ final class Api
         $context = $this->context($options);
         $request = $this->request($context, $method, $path, $body, $options, $query, $betas, ResponseMode::Buffered);
         try {
-            if (!$this->options->httpClient instanceof ClientInterface) {
-                return (
-                    $this->defaultTransport?->send($request, $context) ?? throw new LogicException(
-                        'Default HTTP transport is unavailable.',
-                    )
-                );
-            }
-
-            $response = $this->options->httpClient->sendRequest($request);
+            $this->httpClient ??= TransportDiscovery::client();
+            $context->check();
+            $response = $this->httpClient->sendRequest($request);
             $stream = $response->getBody();
             try {
-                $buffer = ($this->options->streamFactory ?? $this->psr17)->createStream((string) $stream);
+                if ($stream->isSeekable()) {
+                    $stream->rewind();
+                }
+
+                $buffer = $this->streamFactory->createStream($stream->getContents());
                 $context->check();
 
                 return $response->withBody($buffer);
+            } catch (RuntimeException $exception) {
+                $context->check();
+                throw new TransportException('Could not read the Exa response.', previous: $exception);
             } finally {
                 $stream->close();
             }
@@ -135,8 +137,8 @@ final class Api
     /** @param list<string> $betas */
     public function open(string $path, stdClass $body, ?RequestOptions $options, array $betas): StreamingResponse
     {
-        $transport = $this->streaming ?? throw new LogicException(
-            'Configure a streaming transport to use this Exa method.',
+        $transport = $this->options->streamingTransport ?? throw new LogicException(
+            'Set ClientOptions::$streamingTransport to use this Exa streaming method.',
         );
         $context = $this->context($options);
         $request = $this->request($context, 'POST', $path, $body, $options, [], $betas, ResponseMode::EventStream);
@@ -227,10 +229,7 @@ final class Api
         $queryString = $this->query($query, $options->query ?? []);
 
         $method = strtoupper($method);
-        $request = ($this->options->requestFactory ?? $this->psr17)->createRequest(
-            $method,
-            $this->baseUrl . $path . $queryString,
-        );
+        $request = $this->requestFactory->createRequest($method, $this->baseUrl . $path . $queryString);
 
         $headers = $this->headers($context, $options, $betas);
         $stream = $mode === ResponseMode::EventStream;
@@ -252,7 +251,7 @@ final class Api
             }
 
             if ($stream || $body instanceof stdClass || (array) $payload !== []) {
-                $request = $request->withBody(($this->options->streamFactory ?? $this->psr17)->createStream(json_encode(
+                $request = $request->withBody($this->streamFactory->createStream(json_encode(
                     $payload,
                     JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION,
                 )));
@@ -277,11 +276,11 @@ final class Api
             $headers[strtolower($name)] = $value;
         }
 
-        if (!array_key_exists('x-api-key', $headers) && ($headers['authorization'] ?? null) === null) {
+        if (!array_key_exists('x-api-key', $headers) && !array_key_exists('authorization', $headers)) {
             $key = $this->apiKey instanceof Closure ? ($this->apiKey)($context) : $this->apiKey;
             $context->check();
             $this->validateKey($key);
-            $headers['x-api-key'] = $key;
+            $headers['authorization'] = 'Bearer ' . $key;
         }
 
         return $headers;

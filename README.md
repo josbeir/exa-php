@@ -27,13 +27,13 @@ Search the web, retrieve page contents, and get answers with citations from PHP 
 
 ## Install
 
-Install the SDK with Composer.
+Install the SDK with a PSR-18 HTTP client and PSR-17 factories. Guzzle is one option.
 
 ```bash
-composer require josbeir/exa-php-sdk
+composer require josbeir/exa-php-sdk guzzlehttp/guzzle
 ```
 
-Follow the [quickstart](https://josbeir.github.io/exa-php-sdk/quickstart.html) to make your first request.
+The quickstart also shows how to use Symfony HTTP Client or reuse a client your application already has. [Quickstart](https://josbeir.github.io/exa-php-sdk/quickstart.html)
 
 ## Run a search
 

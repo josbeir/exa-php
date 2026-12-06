@@ -2,6 +2,64 @@
 
 Use streaming to display partial text or Agent progress as Exa sends it. Streaming methods return a lazy, single-use `Stream`. The HTTP request opens when you start iterating.
 
+## Configure a streaming transport
+
+Use `PsrStreamingTransport` with a callback that returns a live PSR-7 response. The callback configures streaming and network timeouts in the HTTP client. Use a custom `StreamingTransport` when you need your runtime to interrupt idle network reads. [Transport contract](transport.md#use-a-custom-streaming-adapter)
+
+::: code-group
+
+```php [Guzzle]
+<?php
+
+use Exa\ClientOptions;
+use Exa\Exa;
+use Exa\Transport\PsrStreamingTransport;
+use Exa\Transport\RequestContext;
+use GuzzleHttp\Client;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+
+$http = new Client();
+$transport = new PsrStreamingTransport(static fn(
+    RequestInterface $request,
+    RequestContext $context,
+): ResponseInterface => $http->send($request, [
+    'stream' => true,
+    'allow_redirects' => false,
+    'http_errors' => false,
+    'timeout' => $context->remainingSeconds() ?? 0,
+]));
+$exa = new Exa($key, new ClientOptions(httpClient: $http, streamingTransport: $transport));
+```
+
+```php [Symfony HTTP Client]
+<?php
+
+use Exa\ClientOptions;
+use Exa\Exa;
+use Exa\Transport\PsrStreamingTransport;
+use Exa\Transport\RequestContext;
+use Psr\Http\Message\RequestInterface;
+use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\HttpClient\Psr18Client;
+
+$http = new Psr18Client()->withOptions(['max_redirects' => 0]);
+$transport = new PsrStreamingTransport(static fn(
+    RequestInterface $request,
+    RequestContext $context,
+): ResponseInterface => $http->withOptions([
+    'buffer' => false,
+    'timeout' => $context->remainingSeconds() ?? -1,
+])->sendRequest($request));
+$exa = new Exa($key, new ClientOptions(httpClient: $http, streamingTransport: $transport));
+```
+
+:::
+
+Guzzle’s default streaming handler uses PHP stream wrappers, which require `allow_url_fopen`. The Symfony example uses an inactivity timeout. A pause of that duration during streaming can also end the request. [Guzzle stream option](https://docs.guzzlephp.org/en/stable/request-options.html#stream) · [Symfony timeouts](https://symfony.com/doc/current/http_client.html#dealing-with-network-timeouts)
+
+## Choose a streaming method
+
 | To receive | Call | Yields |
 | --- | --- | --- |
 | A generated answer and citations | `$exa->streamAnswer($question)` | `SearchChunk` |
@@ -42,7 +100,7 @@ For Search, use `streamSearch()` with an `outputSchema`. Exa uses SSE when the s
 
 ## Cancel a stream
 
-Pass `Cancellation` in `RequestOptions` to share the cancellation signal with code that renders or manages the response. Call `cancel()` when that code decides to stop. The bundled adapter checks the signal during I/O and raises `CancelledException`. Keep `close()` in `finally`.
+Pass `Cancellation` in `RequestOptions` to share the cancellation signal with code that renders or manages the response. Call `cancel()` when that code decides to stop. `PsrStreamingTransport` checks the signal between reads and raises `CancelledException`. Keep `close()` in `finally`.
 
 ```php
 <?php
@@ -57,7 +115,7 @@ $stream = $exa->streamAnswer(
 );
 ```
 
-For the bundled adapter, the request timeout covers stream startup. To run streams concurrently, see [Stream with an async adapter](async.md#stream-with-an-async-adapter).
+The SDK checks the deadline while opening the stream. Your adapter controls how long a network read can block. To run streams concurrently, see [Stream with an async adapter](async.md#stream-with-an-async-adapter).
 
 ## Stream Agent events
 

@@ -10,7 +10,6 @@ use Exa\Exception\ExaException;
 use Exa\Search\SearchOptions;
 use Exa\Search\SearchType;
 use Exa\Tests\Support\FixtureTransport;
-use Exa\Tests\Support\QueueClient;
 use Exa\Transport\RequestOptions;
 use InvalidArgumentException;
 use LogicException;
@@ -112,12 +111,11 @@ final class StreamingTest extends TestCase
         }
     }
 
-    public function testPsrClientRequiresExplicitStreamingAdapter(): void
+    public function testStreamingRequiresAnExplicitAdapter(): void
     {
-        $http = new QueueClient();
         $this->expectException(LogicException::class);
         iterator_to_array(
-            new Exa('key', new ClientOptions(httpClient: $http))
+            new Exa('key')
                 ->streamSearch('query')
                 ->getIterator(),
         );

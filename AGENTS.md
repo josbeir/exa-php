@@ -38,7 +38,7 @@ docs/
 ## Implementation
 
 - Preserve the difference between omitted fields, explicit `null`, `false`, `{}`, and `[]` when the wire format distinguishes them.
-- Use PSR-7 messages, PSR-17 factories, and PSR-18 for ordinary HTTP calls. Keep incremental streaming and cancellation in the streaming adapter contract. Keep concrete HTTP client types inside their adapters.
+- Use PSR-7 messages, PSR-17 factories, and PSR-18 for ordinary HTTP calls. Accept explicit client and factory instances and discover installed implementations as a fallback. Keep concrete clients in application examples and development dependencies. Keep incremental streaming and cancellation in the streaming adapter contract.
 - Prefer composition for customization, such as injecting an HTTP client or implementing the streaming adapter interface. Where subclassing is a supported extension point, document and test the protected hooks as part of the SDK contract. Keep internal state and helpers private. [PHP visibility](https://www.php.net/manual/en/language.oop5.visibility.php)
 - Decide class finality individually. Use `final` for an internal implementation or when overriding would undermine a public type’s documented guarantees. Keep classes and methods extensible where subclassing is supported. [PHP final keyword](https://www.php.net/manual/en/language.oop5.final.php)
 
@@ -48,7 +48,7 @@ docs/
 - Prefer native types on parameters, returns, and properties. Use `readonly` for immutable options and results, with constructor promotion and named arguments where they clarify usage. Use immutable types for nested values when the object promises immutability.
 - Use `private(set)` for externally readable state that only the declaring class may update, such as a cancellation flag. PHP makes these properties final, so use `protected(set)` when subclass writes are part of the documented contract. [PHP asymmetric visibility](https://www.php.net/manual/en/language.oop5.visibility.php)
 - Use property hooks for cheap, side-effect-free derived values or local validation. Keep network I/O in explicit methods. [PHP property hooks](https://www.php.net/manual/en/language.oop5.property-hooks.php)
-- Use generators for lazy pagination and SSE delivery. Give consumers an explicit way to close streams early. A custom adapter may use Fibers with an event loop and nonblocking I/O. The bundled client runs synchronously. [PHP Fibers](https://www.php.net/manual/en/language.fibers.php)
+- Use generators for lazy pagination and SSE delivery. Give consumers an explicit way to close streams early. A custom adapter may use Fibers with an event loop and nonblocking I/O. [PHP Fibers](https://www.php.net/manual/en/language.fibers.php)
 - Apply `#[\SensitiveParameter]` to parameters that receive API keys or other credentials so PHP redacts their values in stack traces. [PHP SensitiveParameter](https://www.php.net/manual/en/class.sensitiveparameter.php)
 
 ## Tests and checks
