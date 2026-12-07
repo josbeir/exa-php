@@ -13,7 +13,7 @@ use RuntimeException;
  *
  * @internal
  */
-final readonly class PsrStreamingResponse implements StreamingResponse
+final readonly class PsrStreamingResponse implements StreamingResponseInterface
 {
     private const int MAX_CHUNK_BYTES = 8192;
 

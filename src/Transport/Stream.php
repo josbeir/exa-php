@@ -17,7 +17,7 @@ use LogicException;
  */
 final class Stream implements IteratorAggregate
 {
-    private ?StreamingResponse $response = null;
+    private ?StreamingResponseInterface $response = null;
 
     private bool $started = false;
 
@@ -27,8 +27,8 @@ final class Stream implements IteratorAggregate
      * Create a lazy stream that acquires its response on first iteration.
      *
      * @internal
-     * @param Closure(): StreamingResponse $open Callback that opens the live HTTP response.
-     * @param Closure(StreamingResponse): iterable<T> $read Callback that decodes the response into items.
+     * @param Closure(): StreamingResponseInterface $open Callback that opens the live HTTP response.
+     * @param Closure(StreamingResponseInterface): iterable<T> $read Callback that decodes the response into items.
      */
     public function __construct(
         private readonly Closure $open,
@@ -62,10 +62,10 @@ final class Stream implements IteratorAggregate
     /**
      * Yield decoded items until the consumer closes the stream.
      *
-     * @param StreamingResponse $response Open HTTP response providing incremental bytes.
+     * @param StreamingResponseInterface $response Open HTTP response providing incremental bytes.
      * @return Generator<int, T>
      */
-    private function items(StreamingResponse $response): Generator
+    private function items(StreamingResponseInterface $response): Generator
     {
         foreach (($this->read)($response) as $item) {
             if ($this->isClosed()) {

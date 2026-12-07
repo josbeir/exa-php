@@ -10,7 +10,7 @@ use Exa\Exception\ExaException;
 use Exa\Exception\TransportException;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Exa\Transport\TransportDiscovery;
 use InvalidArgumentException;
 use JsonException;
@@ -165,8 +165,12 @@ final class Api
      * @param RequestOptions|null $options Overrides for this API request.
      * @param list<string> $betas Beta feature identifiers to send with this request.
      */
-    public function open(string $path, stdClass $body, ?RequestOptions $options, array $betas): StreamingResponse
-    {
+    public function open(
+        string $path,
+        stdClass $body,
+        ?RequestOptions $options,
+        array $betas,
+    ): StreamingResponseInterface {
         $transport = $this->options->streamingTransport ?? throw new LogicException(
             'Set ClientOptions::$streamingTransport to use this Exa streaming method.',
         );
@@ -195,9 +199,9 @@ final class Api
     /**
      * Collect every byte from a streaming response.
      *
-     * @param StreamingResponse $response Open HTTP response providing incremental bytes.
+     * @param StreamingResponseInterface $response Open HTTP response providing incremental bytes.
      */
-    public function read(StreamingResponse $response): string
+    public function read(StreamingResponseInterface $response): string
     {
         $body = '';
         foreach ($response->chunks() as $chunk) {

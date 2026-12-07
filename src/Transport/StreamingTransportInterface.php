@@ -9,7 +9,7 @@ use Psr\Http\Message\RequestInterface;
 /**
  * HTTP transport that can return response bytes incrementally.
  */
-interface StreamingTransport
+interface StreamingTransportInterface
 {
     /**
      * Open the response and make its status and headers available.
@@ -20,5 +20,5 @@ interface StreamingTransport
      * @param RequestInterface $request Prepared HTTP request for Exa.
      * @param RequestContext $context Deadline and cancellation signal for the request.
      */
-    public function open(RequestInterface $request, RequestContext $context): StreamingResponse;
+    public function open(RequestInterface $request, RequestContext $context): StreamingResponseInterface;
 }

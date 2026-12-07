@@ -20,12 +20,8 @@ too-many-methods = { threshold = 20 }
 literal-named-argument = { level = "help" }
 no-isset = { level = "help" }
 class-name = { psr = true }
+interface-name = { psr = true }
 trait-name = { psr = true }
-
-[linter.rules.interface-name]
-psr = true
-# Existing applications implement these published interfaces.
-exclude = ["src/Transport/StreamingResponse.php", "src/Transport/StreamingTransport.php"]
 
 [linter.rules.missing-docs]
 enabled = true

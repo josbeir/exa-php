@@ -6,7 +6,7 @@ namespace Exa\Tests\Unit\Transport;
 
 use Exa\Tests\Support\FixtureTransport;
 use Exa\Transport\Stream;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Fiber;
 use Generator;
 use PHPUnit\Framework\TestCase;
@@ -17,12 +17,12 @@ final class StreamTest extends TestCase
     {
         $response = new FixtureTransport(['unused body']);
         $stream = new Stream(
-            static function () use ($response): StreamingResponse {
+            static function () use ($response): StreamingResponseInterface {
                 Fiber::suspend();
 
                 return $response;
             },
-            static fn(StreamingResponse $response): iterable => $response->chunks(),
+            static fn(StreamingResponseInterface $response): iterable => $response->chunks(),
         );
         $consumer = new Fiber(static fn(): array => iterator_to_array($stream));
         $consumer->start();
@@ -38,7 +38,7 @@ final class StreamTest extends TestCase
     public function testCloseWhileDecodingSuppressesTheInFlightItem(): void
     {
         $response = new FixtureTransport([]);
-        $stream = new Stream(static fn(): StreamingResponse => $response, static function (): Generator {
+        $stream = new Stream(static fn(): StreamingResponseInterface => $response, static function (): Generator {
             Fiber::suspend();
             yield 'decoded item';
         });

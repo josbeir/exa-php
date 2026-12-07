@@ -7,7 +7,7 @@ namespace Exa\Transport;
 /**
  * An open HTTP response. Reading and closing may be driven by the caller's runtime.
  */
-interface StreamingResponse
+interface StreamingResponseInterface
 {
     public function statusCode(): int;
 

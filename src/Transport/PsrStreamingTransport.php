@@ -13,7 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 /**
  * Streams a live PSR-7 response opened by an application-provided callback.
  */
-final readonly class PsrStreamingTransport implements StreamingTransport
+final readonly class PsrStreamingTransport implements StreamingTransportInterface
 {
     /**
      * Configure how to open a live PSR-7 response.
@@ -30,7 +30,7 @@ final readonly class PsrStreamingTransport implements StreamingTransport
      * @param RequestInterface $request Prepared HTTP request for Exa.
      * @param RequestContext $context Deadline and cancellation signal for the request.
      */
-    public function open(RequestInterface $request, RequestContext $context): StreamingResponse
+    public function open(RequestInterface $request, RequestContext $context): StreamingResponseInterface
     {
         $context->check();
         try {

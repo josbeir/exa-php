@@ -14,7 +14,7 @@ use Exa\Page;
 use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
 use Exa\Transport\Stream;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Generator;
 use JsonException;
 
@@ -71,7 +71,7 @@ class RunsClient
     public function createStream(CreateRun $params, ?RequestOptions $options = null): Stream
     {
         return new Stream(
-            fn(): StreamingResponse => $this->api->open(
+            fn(): StreamingResponseInterface => $this->api->open(
                 '/agent/runs',
                 $params->jsonSerialize(),
                 $options,
@@ -205,10 +205,10 @@ class RunsClient
     /**
      * Decode named events from the Agent response.
      *
-     * @param StreamingResponse $response Open HTTP response providing incremental bytes.
+     * @param StreamingResponseInterface $response Open HTTP response providing incremental bytes.
      * @return Generator<int, RunEvent>
      */
-    private function readEvents(StreamingResponse $response): Generator
+    private function readEvents(StreamingResponseInterface $response): Generator
     {
         foreach (Sse::frames($response->chunks()) as $frame) {
             if ($frame['event'] === null) {

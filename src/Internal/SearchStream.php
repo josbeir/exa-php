@@ -11,7 +11,7 @@ use Exa\Search\SearchResponse;
 use Exa\Search\SearchResult;
 use Exa\Transport\RequestOptions;
 use Exa\Transport\Stream;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Generator;
 use JsonException;
 use stdClass;
@@ -41,8 +41,8 @@ final class SearchStream
         array $betas = [],
     ): Stream {
         return new Stream(
-            static fn(): StreamingResponse => $api->open($path, $body, $options, $betas),
-            static fn(StreamingResponse $response): Generator => self::read($api, $path, $response),
+            static fn(): StreamingResponseInterface => $api->open($path, $body, $options, $betas),
+            static fn(StreamingResponseInterface $response): Generator => self::read($api, $path, $response),
         );
     }
 
@@ -51,10 +51,10 @@ final class SearchStream
      *
      * @param Api $api Shared Exa request transport.
      * @param string $path Relative endpoint path on the configured Exa API host.
-     * @param StreamingResponse $response Open Search or Answer response.
+     * @param StreamingResponseInterface $response Open Search or Answer response.
      * @return Generator<int, SearchChunk>
      */
-    private static function read(Api $api, string $path, StreamingResponse $response): Generator
+    private static function read(Api $api, string $path, StreamingResponseInterface $response): Generator
     {
         $id = $response->headerLine('x-request-id');
         $contentType = strtolower($response->headerLine('content-type'));
