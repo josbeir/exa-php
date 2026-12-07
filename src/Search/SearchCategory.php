@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Exa\Search;
 
-/** Data categories exposed by Search. */
+/**
+ * Data categories exposed by Search.
+ */
 enum SearchCategory: string
 {
     case Company = 'company';

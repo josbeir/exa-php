@@ -80,7 +80,9 @@ final class AgentTest extends TestCase
         $runs->getAll(new PageOptions(cursor: 'repeat'));
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /**
+     * @return iterable<string, array{string, string}>
+     */
     public static function malformedPages(): iterable
     {
         yield 'missing data' => ['{"hasMore":false}', 'data'];
@@ -167,14 +169,18 @@ final class AgentTest extends TestCase
         self::assertStringContainsString('"extra":true', (string) $http->requests[0]->getBody());
     }
 
-    /** @return iterable<array{string, class-string<\Throwable>}> */
+    /**
+     * @return iterable<array{string, class-string<\Throwable>}>
+     */
     public static function terminalErrors(): iterable
     {
         yield ['failed', RunFailedException::class];
         yield ['cancelled', RunCancelledException::class];
     }
 
-    /** @param class-string<\Throwable> $exception */
+    /**
+     * @param class-string<\Throwable> $exception
+     */
     #[DataProvider('terminalErrors')]
     public function testCreateAndWaitRaisesTerminalErrors(string $status, string $exception): void
     {

@@ -36,7 +36,9 @@ final class TransportDiscoveryTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{Closure(): object, string}> */
+    /**
+     * @return iterable<string, array{Closure(): object, string}>
+     */
     public static function discoveryMethods(): iterable
     {
         yield 'client' => [TransportDiscovery::client(...), 'ClientOptions::$httpClient'];
@@ -44,7 +46,9 @@ final class TransportDiscoveryTest extends TestCase
         yield 'stream factory' => [TransportDiscovery::streamFactory(...), 'ClientOptions::$streamFactory'];
     }
 
-    /** @param Closure(): object $discover */
+    /**
+     * @param Closure(): object $discover
+     */
     #[DataProvider('discoveryMethods')]
     public function testMissingImplementationNamesTheConfigurationOption(Closure $discover, string $option): void
     {

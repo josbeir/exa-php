@@ -6,18 +6,26 @@ namespace Exa\Transport;
 
 use Exa\Exception\CancelledException;
 
-/** A caller-controlled signal that can be shared across requests. */
+/**
+ * A caller-controlled signal that can be shared across requests.
+ */
 class Cancellation
 {
     public private(set) bool $cancelled = false;
 
-    /** Signal cancellation. Calling this more than once has the same effect. */
+    /**
+     * Signal cancellation. Calling this more than once has the same effect.
+     */
     public function cancel(): void
     {
         $this->cancelled = true;
     }
 
-    /** @throws CancelledException If cancellation has been signalled. */
+    /**
+     * Stop local work when cancellation has been requested.
+     *
+     * @throws CancelledException If cancellation has been signalled.
+     */
     public function throwIfCancelled(): void
     {
         if ($this->cancelled) {

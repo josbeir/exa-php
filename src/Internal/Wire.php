@@ -8,25 +8,43 @@ use Exa\Exception\ProtocolException;
 use JsonException;
 use stdClass;
 
-/** @internal Helpers for JSON objects used by the API. */
+/**
+ * Helpers for JSON objects used by the API.
+ *
+ * @internal
+ */
 final class Wire
 {
-    /** @param array<array-key, mixed> $values */
+    /**
+     * Create a JSON object with the supplied non-null fields.
+     *
+     * @param array<array-key, mixed> $values Fields to keep when their values are non-null.
+     */
     public static function present(array $values): stdClass
     {
         return (object) array_filter($values, static fn(mixed $value): bool => $value !== null);
     }
 
+    /**
+     * Decode JSON while preserving large integers as strings.
+     */
     public static function decode(string $body): mixed
     {
         return json_decode($body, flags: JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
     }
 
-    /** @throws ProtocolException When the payload is not a JSON object. */
+    /**
+     * Decode a response body that must contain a JSON object.
+     *
+     * @param string $body JSON response body to decode.
+     * @throws ProtocolException When the payload is not a JSON object.
+     */
     public static function decodeObject(string $body): stdClass
     {
         try {
-            /** @var mixed $value */
+            /**
+             * @var mixed $value
+             */
             $value = self::decode($body);
         } catch (JsonException $jsonException) {
             throw new ProtocolException('Exa returned invalid JSON.', previous: $jsonException);
@@ -44,6 +62,12 @@ final class Wire
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * Require a string field in a decoded response.
+     *
+     * @param mixed $value Decoded JSON value to inspect.
+     * @param string $field Field name to identify in a protocol error.
+     */
     public static function requiredString(mixed $value, string $field): string
     {
         return (
@@ -56,7 +80,11 @@ final class Wire
         return $value instanceof stdClass ? $value : null;
     }
 
-    /** @return list<stdClass> */
+    /**
+     * Collect the object entries in a decoded list.
+     *
+     * @return list<stdClass>
+     */
     public static function objects(mixed $value): array
     {
         return (
@@ -67,6 +95,10 @@ final class Wire
     }
 
     /**
+     * Require a list containing only JSON objects.
+     *
+     * @param mixed $value Decoded JSON value to inspect.
+     * @param string $field Field name to identify in a protocol error.
      * @return list<stdClass>
      * @throws ProtocolException When the field is absent or contains a non-object.
      */
@@ -82,7 +114,11 @@ final class Wire
         throw new ProtocolException('Exa response field ' . $field . ' must be a list of objects.');
     }
 
-    /** @return list<string> */
+    /**
+     * Collect the string entries in a decoded list.
+     *
+     * @return list<string>
+     */
     public static function strings(mixed $value): array
     {
         return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];

@@ -61,7 +61,9 @@ if ($errors !== []) {
 
 echo "Documentation links and PHP examples passed.\n";
 
-/** @return list<string> */
+/**
+ * @return list<string>
+ */
 function paths(string $pattern): array
 {
     $files = glob($pattern);

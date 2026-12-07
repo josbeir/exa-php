@@ -12,9 +12,18 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 
-/** @internal Finds optional HTTP clients and factories in the application's install. */
+/**
+ * Finds optional HTTP clients and factories in the application's install.
+ *
+ * @internal
+ */
 final class TransportDiscovery
 {
+    /**
+     * Find a PSR-18 client in the application’s Composer install.
+     *
+     * @throws LogicException If no compatible HTTP client can be discovered.
+     */
     public static function client(): ClientInterface
     {
         try {
@@ -27,6 +36,11 @@ final class TransportDiscovery
         }
     }
 
+    /**
+     * Find a PSR-17 request factory in the application’s Composer install.
+     *
+     * @throws LogicException If no compatible request factory can be discovered.
+     */
     public static function requestFactory(): RequestFactoryInterface
     {
         try {
@@ -39,6 +53,11 @@ final class TransportDiscovery
         }
     }
 
+    /**
+     * Find a PSR-17 stream factory in the application’s Composer install.
+     *
+     * @throws LogicException If no compatible stream factory can be discovered.
+     */
     public static function streamFactory(): StreamFactoryInterface
     {
         try {

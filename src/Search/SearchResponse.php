@@ -8,14 +8,23 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** The results, content statuses, and metadata returned by Search or Contents. */
+/**
+ * The results, content statuses, and metadata returned by Search or Contents.
+ */
 readonly class SearchResponse implements JsonSerializable
 {
     /**
-     * @param list<SearchResult> $results
-     * @param list<stdClass> $statuses
-     * @param list<stdClass> $warnings
-     * @param list<stdClass> $notices
+     * Represent a Search or Contents response and its metadata.
+     *
+     * @param list<SearchResult> $results Retrieved pages and any requested contents.
+     * @param string|null $requestId Exa request identifier, when available.
+     * @param list<stdClass> $statuses Per-URL content retrieval statuses.
+     * @param list<stdClass> $warnings Warnings about how the API interpreted the request.
+     * @param list<stdClass> $notices Notes about how the API produced the results.
+     * @param stdClass|null $output Synthesized output and grounding, when requested.
+     * @param stdClass|null $costDollars Cost breakdown in US dollars, when returned.
+     * @param stdClass|null $decisions Answers to requested decision questions.
+     * @param stdClass $raw Original response object retained for serialization.
      */
     public function __construct(
         public array $results,
@@ -29,13 +38,23 @@ readonly class SearchResponse implements JsonSerializable
         private stdClass $raw,
     ) {}
 
-    /** @internal */
+    /**
+     * Decode the response fields into the SDK value.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
         return self::withResults($value, Wire::requiredObjects($value->results ?? null, 'results'));
     }
 
-    /** @internal Contents may report statuses without a results field. */
+    /**
+     * Contents may report statuses without a results field.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromContentsWire(stdClass $value): self
     {
         $results = property_exists($value, 'results') ? Wire::requiredObjects($value->results ?? null, 'results') : [];
@@ -43,7 +62,12 @@ readonly class SearchResponse implements JsonSerializable
         return self::withResults($value, $results);
     }
 
-    /** @param list<stdClass> $results */
+    /**
+     * Map validated results alongside the optional response metadata.
+     *
+     * @param stdClass $value Decoded JSON value to inspect.
+     * @param list<stdClass> $results Validated result objects from the response.
+     */
     private static function withResults(stdClass $value, array $results): self
     {
         return new self(
@@ -59,7 +83,12 @@ readonly class SearchResponse implements JsonSerializable
         );
     }
 
-    /** @internal Preserve known answers and retain unrecognized ones under raw. */
+    /**
+     * Preserve known answers and retain unrecognized ones under raw.
+     *
+     * @internal
+     * @param mixed $value Decoded decisions field from Exa.
+     */
     public static function normalizeDecisions(mixed $value): ?stdClass
     {
         $decision = Wire::object($value);
@@ -82,7 +111,9 @@ readonly class SearchResponse implements JsonSerializable
         return (object) [...get_object_vars($decision), 'answers' => (object) $normalized];
     }
 
-    /** Return the full server representation. */
+    /**
+     * Return the full server representation.
+     */
     public function jsonSerialize(): stdClass
     {
         return clone $this->raw;

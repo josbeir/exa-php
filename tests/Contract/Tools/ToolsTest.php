@@ -33,7 +33,9 @@ final class ToolsTest extends TestCase
         self::assertStringContainsString('An excerpt.', $formatted);
         self::assertStringNotContainsString('Review this setting.', $formatted);
         self::assertSame(4, $http->json()->numResults);
-        /** @var mixed $contents */
+        /**
+         * @var mixed $contents
+         */
         $contents = $http->json()->contents;
         self::assertInstanceOf(stdClass::class, $contents);
         self::assertTrue($contents->highlights);

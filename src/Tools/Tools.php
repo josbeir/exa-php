@@ -12,18 +12,34 @@ use Exa\Transport\RequestOptions;
 use InvalidArgumentException;
 use stdClass;
 
-/** Build provider-neutral tools that execute using this Exa client. */
+/**
+ * Build provider-neutral tools that execute using this Exa client.
+ */
 class Tools
 {
-    /** @var array<string, Tool> */
+    /**
+     * @var array<string, Tool>
+     */
     private array $registry = [];
 
-    /** @internal */
+    /**
+     * Bind tools to the authenticated SDK client that executes them.
+     *
+     * @internal
+     * @param Exa $exa Authenticated SDK client used to execute tool calls.
+     */
     public function __construct(
         private readonly Exa $exa,
     ) {}
 
-    /** Create a search tool. The default extracts query-relevant highlights. */
+    /**
+     * Create a search tool. The default extracts query-relevant highlights.
+     *
+     * @param SearchOptions|null $config Search options to use when the model calls the tool.
+     * @param string $name Function name presented to the model and used for dispatch.
+     * @param string $description Model-facing explanation of when to call the search tool.
+     * @param RequestOptions|null $request Overrides for this API request.
+     */
     public function webSearch(
         ?SearchOptions $config = null,
         string $name = 'web_search',
@@ -45,7 +61,9 @@ class Tools
                     throw new InvalidArgumentException('query must be a string.');
                 }
 
-                /** @var mixed $objective */
+                /**
+                 * @var mixed $objective
+                 */
                 $objective = $args->objective ?? $config?->objective;
                 if ($objective !== null) {
                     if (!is_string($objective) || trim($objective) === '' || strlen(trim($objective)) > 4096) {
@@ -62,7 +80,13 @@ class Tools
         );
     }
 
-    /** Create a tool that fetches page contents by URL. */
+    /**
+     * Create a tool that fetches page contents by URL.
+     *
+     * @param ContentsOptions|null $config Extraction options to use when the model calls the tool.
+     * @param string $name Function name presented to the model and used for dispatch.
+     * @param string $description Model-facing explanation of when to call the contents tool.
+     */
     public function getContents(
         ?ContentsOptions $config = null,
         string $name = 'get_contents',
@@ -75,7 +99,9 @@ class Tools
                 'urls' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Absolute page URLs.'],
             ], ['urls']),
             function (stdClass $args) use ($config): SearchResponse {
-                /** @var mixed $urls */
+                /**
+                 * @var mixed $urls
+                 */
                 $urls = $args->urls ?? null;
                 if (!is_array($urls) || !array_is_list($urls)) {
                     throw new InvalidArgumentException('urls must be a list of strings.');
@@ -93,8 +119,12 @@ class Tools
     }
 
     /**
-     * @internal Dispatch a provider tool call using the registry or an explicit tool list.
-     * @param list<Tool>|null $tools
+     * Dispatch a provider tool call using the registry or an explicit tool list.
+     *
+     * @internal
+     * @param string $name Function name requested by the provider.
+     * @param mixed $arguments Decoded provider-supplied arguments.
+     * @param list<Tool>|null $tools Explicit tools to dispatch. Omit to use the registered tools.
      */
     public function run(string $name, mixed $arguments, ?array $tools): string
     {
@@ -106,8 +136,10 @@ class Tools
     }
 
     /**
-     * @param array<string, array<string, mixed>> $properties
-     * @param list<string> $required
+     * Build the JSON Schema exposed as a tool’s argument contract.
+     *
+     * @param array<string, array<string, mixed>> $properties Schema definitions by argument name.
+     * @param list<string> $required Argument names that are required.
      */
     private function schema(array $properties, array $required): stdClass
     {

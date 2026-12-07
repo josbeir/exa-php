@@ -19,3 +19,22 @@ kan-defect = { threshold = 3.2 }
 too-many-methods = { threshold = 20 }
 literal-named-argument = { level = "help" }
 no-isset = { level = "help" }
+class-name = { psr = true }
+interface-name = { psr = true }
+trait-name = { psr = true }
+
+[linter.rules.missing-docs]
+enabled = true
+classes = true
+interfaces = true
+enums = true
+methods = false
+functions = false
+enum-cases = false
+constants = false
+statics = false
+properties = false
+exclude = ["tests/", "tools/", "docs/examples/"]
+
+[extension-hosts.exa]
+command = ["php", "tools/Mago/worker.php"]

@@ -10,10 +10,20 @@ use Exa\Search\SearchResult;
 use JsonSerializable;
 use stdClass;
 
-/** An answer grounded in the returned citations. */
+/**
+ * An answer grounded in the returned citations.
+ */
 readonly class AnswerResponse implements JsonSerializable
 {
-    /** @param list<SearchResult> $citations */
+    /**
+     * Represent an answer and its supporting sources.
+     *
+     * @param string|stdClass $answer Synthesized answer text or structured output.
+     * @param list<SearchResult> $citations Sources cited by the answer.
+     * @param string|null $requestId Exa request identifier, when available.
+     * @param stdClass|null $costDollars Cost breakdown in US dollars, when returned.
+     * @param stdClass $raw Original response object retained for serialization.
+     */
     public function __construct(
         public string|stdClass $answer,
         public array $citations,
@@ -22,10 +32,17 @@ readonly class AnswerResponse implements JsonSerializable
         private stdClass $raw,
     ) {}
 
-    /** @internal */
+    /**
+     * Decode the response fields into the SDK value.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
-        /** @var mixed $answer */
+        /**
+         * @var mixed $answer
+         */
         $answer = $value->answer ?? null;
         if (!is_string($answer) && !$answer instanceof stdClass) {
             throw new ProtocolException('Exa did not return an answer string or object.');
@@ -40,7 +57,9 @@ readonly class AnswerResponse implements JsonSerializable
         );
     }
 
-    /** Return the full server representation. */
+    /**
+     * Return the full server representation.
+     */
     public function jsonSerialize(): stdClass
     {
         return clone $this->raw;

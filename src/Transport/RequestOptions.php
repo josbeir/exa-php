@@ -6,14 +6,20 @@ namespace Exa\Transport;
 
 use InvalidArgumentException;
 
-/** Per-request transport settings and overrides for fields supported by Exa. */
+/**
+ * Per-request transport settings and overrides for fields supported by Exa.
+ */
 readonly class RequestOptions
 {
     /**
+     * Set overrides for one request.
+     *
      * @param int|null $timeoutMs Positive SDK deadline in milliseconds. Configure in-flight timeouts in your HTTP client.
+     * @param Cancellation|null $cancellation Cancellation signal shared with the caller.
      * @param array<string, mixed> $body Fields merged over the request JSON object.
      * @param array<string, scalar|list<scalar>|null> $query Query overrides. Null removes a parameter.
      * @param array<string, string|null> $headers Case-insensitive overrides. Null removes a header.
+     * @throws InvalidArgumentException If the deadline is outside the supported millisecond range.
      */
     public function __construct(
         public ?int $timeoutMs = null,
@@ -27,7 +33,12 @@ readonly class RequestOptions
         }
     }
 
-    /** @internal Apply the next pagination cursor to the original request options. */
+    /**
+     * Apply the next pagination cursor to the original request options.
+     *
+     * @internal
+     * @param string $cursor Opaque cursor returned by Exa for a subsequent page.
+     */
     public function withCursor(string $cursor): self
     {
         return new self(

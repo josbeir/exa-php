@@ -5,7 +5,7 @@ In an async application, supply an HTTP client or streaming adapter that can yie
 | What you want to run concurrently | Configure |
 | --- | --- |
 | Buffered requests such as `search()`, `getContents()`, and `answer()` | A runtime-aware PSR-18 client in `ClientOptions::$httpClient` |
-| Server-sent events from Search, Answer, or Agent | A runtime-aware `StreamingTransport` in `ClientOptions::$streamingTransport` |
+| Server-sent events from Search, Answer, or Agent | A runtime-aware `StreamingTransportInterface` in `ClientOptions::$streamingTransport` |
 
 A generator lets you read one chunk or item at a time. Concurrency comes from the runtime and the I/O it can suspend. [Streaming](streaming.md)
 
@@ -86,7 +86,7 @@ In a Swoole server, use the coroutine context supplied by your application. For 
 
 ## Stream with an async adapter
 
-The PSR-18 examples above buffer each response. For SSE, supply a `StreamingTransport` that opens the response and yields bytes using your runtime's nonblocking I/O. Configure it alongside your HTTP client.
+The PSR-18 examples above buffer each response. For SSE, supply a `StreamingTransportInterface` that opens the response and yields bytes using your runtime's nonblocking I/O. Configure it alongside your HTTP client.
 
 ```php
 <?php

@@ -11,15 +11,29 @@ use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
 use Generator;
 
-/** Read the change feed for an Agent Monitor. */
+/**
+ * Read the change feed for an Agent Monitor.
+ */
 class ChangesClient
 {
-    /** @internal */
+    /**
+     * Initialize the Agent Monitor change feed client.
+     *
+     * @internal
+     * @param Api $api Shared Exa request transport.
+     */
     public function __construct(
         private readonly Api $api,
     ) {}
 
-    /** @return Page<Change> One page of results. */
+    /**
+     * List one page of changes.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Cursor, page size, and optional since timestamp.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Page<Change>
+     */
     public function list(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): Page
     {
         return Pagination::page(
@@ -34,7 +48,14 @@ class ChangesClient
         );
     }
 
-    /** @return Generator<int, Change> Items across all pages. */
+    /**
+     * Iterate over changes, fetching more pages as needed.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Starting cursor, page size, and optional since timestamp.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Generator<int, Change>
+     */
     public function listAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
         yield from Pagination::all(
@@ -44,7 +65,14 @@ class ChangesClient
         );
     }
 
-    /** @return list<Change> All items collected into one list. */
+    /**
+     * Collect changes across all pages.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Starting cursor, page size, and optional since timestamp.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return list<Change>
+     */
     public function getAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): array
     {
         return iterator_to_array($this->listAll($monitorId, $page, $options), preserve_keys: false);

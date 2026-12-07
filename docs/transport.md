@@ -84,7 +84,7 @@ Use [Streaming](streaming.md) for examples of reading, cancelling, and closing a
 
 ### Use a custom streaming adapter
 
-Use `PsrStreamingTransport` with a callback that opens a live PSR-7 response, or implement `StreamingTransport` to control how bytes arrive. Pass the adapter as `ClientOptions::$streamingTransport`. `open()` receives a PSR-7 request and a `RequestContext`. It returns a `StreamingResponse` with the status and headers available. Its `chunks()` method yields incremental bytes. Its `close()` method releases the response and supports repeated calls.
+Use `PsrStreamingTransport` with a callback that opens a live PSR-7 response, or implement `StreamingTransportInterface` to control how bytes arrive. Pass the adapter as `ClientOptions::$streamingTransport`. `open()` receives a PSR-7 request and a `RequestContext`. It returns a `StreamingResponseInterface` with the status and headers available. Its `chunks()` method yields incremental bytes. Its `close()` method releases the response and supports repeated calls.
 
 Check the context while waiting for I/O and close the connection on failure. To run concurrent requests or streams with AMPHP or Swoole, see [Async I/O](async.md).
 

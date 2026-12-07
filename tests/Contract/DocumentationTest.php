@@ -32,7 +32,9 @@ final class DocumentationTest extends TestCase
 
     private function runExample(string $name, Exa $exa): void
     {
-        /** @var mixed $example */
+        /**
+         * @var mixed $example
+         */
         $example = require __DIR__ . '/../../docs/examples/' . $name . '.php';
         self::assertInstanceOf(Closure::class, $example);
         $example($exa);

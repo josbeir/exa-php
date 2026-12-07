@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Exa\Agent;
 
-/** Known effort levels for Agent runs. */
+/**
+ * Known effort levels for Agent runs.
+ */
 enum AgentEffort: string
 {
     case Minimal = 'minimal';

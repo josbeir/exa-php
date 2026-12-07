@@ -9,6 +9,7 @@
 ## Directories and namespaces
 
 - Map `Exa\` to `src/` and `Exa\Tests\` to `tests/` through Composer PSR-4 autoloading. Register the test namespace under `autoload-dev`. Match namespace segments and class names to directory and file casing.
+- Prefix new abstract classes with `Abstract` and give new interfaces and traits the `Interface` and `Trait` suffixes. [PHP-FIG naming conventions](https://www.php-fig.org/bylaws/psr-naming-conventions/)
 - Group source by feature. Keep each feature’s client, options, results, and resource classes together. Give Search Monitors their own `Monitors` namespace and put Agent Monitors under `Agent\Monitors`. Keep the main `Exa` client at the namespace root.
 - Put HTTP integration code under `Transport`. Keep provider-specific tool code under `Tools\OpenAI` or `Tools\Anthropic`. Add other subnamespaces when they identify a distinct responsibility with related files.
 - Mirror source feature namespaces within each test suite. For example, `src/Agent/RunsClient.php` can have a contract test at `tests/Contract/Agent/RunsClientTest.php`.
@@ -63,6 +64,7 @@ docs/
 
 - Keep the root README short and use `docs/README.md` as the guide index. Follow Exa’s direct, task-oriented style. Lead with the task and show a small, runnable PHP example. Describe this SDK as a community PHP port. [Exa SDK Quickstart](https://exa.ai/docs/sdks/quickstart)
 - Link to the official endpoint or concept page for API fields, limits, and server defaults. Explain PHP-specific behavior locally. Link to a relevant official SDK example when it provides context for a feature without a dedicated Exa page.
-- Write PHPDoc for public classes, interfaces, methods, and option and result properties. Explain semantics, units, defaults, and exceptions where relevant. Use PHPDoc for generic types, list items, and array shapes that native signatures cannot express. Mark internal symbols `@internal`.
+- Use multiline PHPDoc with `/**` and `*/` on their own lines, even for one-sentence blocks and inline type annotations. For methods and functions, add PHPDoc when it explains behavior or types beyond the signature. Explain units, defaults, return values, and exceptions where relevant. Keep type annotations for generic types, list items, and array shapes even when they need no prose. Mark internal symbols `@internal`.
+- Document public classes, interfaces, enums, and option and result properties. Mago checks PHPDoc syntax and requires blocks on classes, interfaces, and enums in SDK source. The project linter rule checks the multiline layout wherever PHPDoc is present. Review descriptions for accuracy and completeness.
 - Update documentation and examples in the same change as the public behavior. Check internal Markdown links and PHP example syntax in CI. Run the quickstart and streaming examples against fixtures.
 - Build the VitePress site with `npm --prefix docs ci` and `npm --prefix docs run build`. Keep guides task-oriented, with short sections and examples that show one task at a time. Add new guides to the sidebar and keep the docs build free of broken links.

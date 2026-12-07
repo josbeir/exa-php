@@ -11,15 +11,28 @@ use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
 use Generator;
 
-/** Inspect executions of a Search Monitor. */
+/**
+ * Inspect executions of a Search Monitor.
+ */
 class RunsClient
 {
-    /** @internal */
+    /**
+     * Initialize the Search Monitor runs client.
+     *
+     * @internal
+     * @param Api $api Shared Exa request transport.
+     */
     public function __construct(
         private readonly Api $api,
     ) {}
 
-    /** Retrieve a specific monitor run. */
+    /**
+     * Retrieve a specific monitor run.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param string $runId ID of the run.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function get(string $monitorId, string $runId, ?RequestOptions $options = null): MonitorRun
     {
         $path = '/monitors/' . rawurlencode($monitorId) . '/runs/' . rawurlencode($runId);
@@ -27,7 +40,14 @@ class RunsClient
         return MonitorRun::fromWire($this->api->json('GET', $path, options: $options));
     }
 
-    /** @return Page<MonitorRun> One page of results. */
+    /**
+     * List one page of runs for a Search Monitor.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Page<MonitorRun>
+     */
     public function list(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): Page
     {
         return Pagination::page(
@@ -41,7 +61,14 @@ class RunsClient
         );
     }
 
-    /** @return Generator<int, MonitorRun> Items across all pages. */
+    /**
+     * Iterate over runs for a Search Monitor, fetching more pages as needed.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Generator<int, MonitorRun>
+     */
     public function listAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
         yield from Pagination::all(
@@ -51,7 +78,14 @@ class RunsClient
         );
     }
 
-    /** @return list<MonitorRun> All items collected into one list. */
+    /**
+     * Collect runs for a Search Monitor across all pages.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return list<MonitorRun>
+     */
     public function getAll(string $monitorId, ?PageOptions $page = null, ?RequestOptions $options = null): array
     {
         return iterator_to_array($this->listAll($monitorId, $page, $options), preserve_keys: false);

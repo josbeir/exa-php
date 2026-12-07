@@ -6,11 +6,17 @@ namespace Exa\Internal;
 
 use Generator;
 
-/** @internal Parses Exa server-sent events without buffering entire responses. */
+/**
+ * Parses Exa server-sent events without buffering entire responses.
+ *
+ * @internal
+ */
 final class Sse
 {
     /**
-     * @param iterable<string> $chunks
+     * Yield complete SSE frames gathered from response bytes.
+     *
+     * @param iterable<string> $chunks Incremental byte chunks from the HTTP response.
      * @return Generator<int, array{event: ?string, id: ?string, data: string}>
      */
     public static function frames(iterable $chunks): Generator
@@ -59,7 +65,9 @@ final class Sse
     }
 
     /**
-     * @param iterable<string> $chunks
+     * Split response bytes into lines across chunk boundaries.
+     *
+     * @param iterable<string> $chunks Incremental byte chunks from the HTTP response.
      * @return Generator<int, string>
      */
     private static function lines(iterable $chunks): Generator

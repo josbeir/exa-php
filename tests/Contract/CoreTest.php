@@ -45,10 +45,14 @@ final class CoreTest extends TestCase
         $result = $exa->search('topic');
         self::assertSame('https://proxy.example.test/exa/search', (string) $http->last()->getUri());
         self::assertSame('Bearer explicit-key', $http->last()->getHeaderLine('authorization'));
-        /** @var mixed $contents */
+        /**
+         * @var mixed $contents
+         */
         $contents = $http->json()->contents;
         self::assertInstanceOf(stdClass::class, $contents);
-        /** @var mixed $text */
+        /**
+         * @var mixed $text
+         */
         $text = $contents->text;
         self::assertInstanceOf(stdClass::class, $text);
         self::assertSame(10_000, $text->maxCharacters);
@@ -221,7 +225,9 @@ final class CoreTest extends TestCase
         }
     }
 
-    /** @return iterable<array{string}> */
+    /**
+     * @return iterable<array{string}>
+     */
     public static function badResponses(): iterable
     {
         yield ['<not JSON>'];
@@ -256,7 +262,9 @@ final class CoreTest extends TestCase
         new Exa('key', new ClientOptions(httpClient: $http))->getContents('https://example.test');
     }
 
-    /** @return iterable<array{string, string, string}> */
+    /**
+     * @return iterable<array{string, string, string}>
+     */
     public static function invalidConfiguration(): iterable
     {
         yield ['', 'https://api.exa.ai', '/search'];

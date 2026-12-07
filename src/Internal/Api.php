@@ -10,7 +10,7 @@ use Exa\Exception\ExaException;
 use Exa\Exception\TransportException;
 use Exa\Transport\RequestContext;
 use Exa\Transport\RequestOptions;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Exa\Transport\TransportDiscovery;
 use InvalidArgumentException;
 use JsonException;
@@ -26,7 +26,11 @@ use SensitiveParameter;
 use stdClass;
 use Throwable;
 
-/** @internal Builds requests and interprets the shared HTTP response envelope. */
+/**
+ * Builds requests and interprets the shared HTTP response envelope.
+ *
+ * @internal
+ */
 final class Api
 {
     private readonly RequestFactoryInterface $requestFactory;
@@ -37,10 +41,17 @@ final class Api
 
     private readonly string $baseUrl;
 
-    /** @var array<string, true> */
+    /**
+     * @var array<string, true>
+     */
     private array $loggedWarnings = [];
 
-    /** @param string|Closure(RequestContext): string $apiKey */
+    /**
+     * Initialize the shared API transport and authentication.
+     *
+     * @param string|Closure(RequestContext): string $apiKey Explicit Exa API key or a callable that supplies it for each request.
+     * @param ClientOptions $options Factories, HTTP settings, and warning policy configured by the caller.
+     */
     public function __construct(
         #[SensitiveParameter]
         private readonly string|Closure $apiKey,
@@ -72,8 +83,14 @@ final class Api
     }
 
     /**
-     * @param array<string, scalar|list<scalar>|null> $query
-     * @param list<string> $betas
+     * Send a request, check its HTTP status, and decode the JSON object.
+     *
+     * @param string $method HTTP request method.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param stdClass|null $body JSON object to send with the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param array<string, scalar|list<scalar>|null> $query Endpoint query parameters before request overrides.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
      */
     public function json(
         string $method,
@@ -95,8 +112,14 @@ final class Api
     }
 
     /**
-     * @param array<string, scalar|list<scalar>|null> $query
-     * @param list<string> $betas
+     * Send a request and return a buffered response with its HTTP status.
+     *
+     * @param string $method HTTP request method.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param stdClass|null $body JSON object to send with the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param array<string, scalar|list<scalar>|null> $query Endpoint query parameters before request overrides.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
      */
     public function raw(
         string $method,
@@ -134,9 +157,20 @@ final class Api
         }
     }
 
-    /** @param list<string> $betas */
-    public function open(string $path, stdClass $body, ?RequestOptions $options, array $betas): StreamingResponse
-    {
+    /**
+     * Open a streaming response and check its startup deadline and HTTP status.
+     *
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param stdClass $body JSON object to send with the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
+     */
+    public function open(
+        string $path,
+        stdClass $body,
+        ?RequestOptions $options,
+        array $betas,
+    ): StreamingResponseInterface {
         $transport = $this->options->streamingTransport ?? throw new LogicException(
             'Set ClientOptions::$streamingTransport to use this Exa streaming method.',
         );
@@ -162,7 +196,12 @@ final class Api
         }
     }
 
-    public function read(StreamingResponse $response): string
+    /**
+     * Collect every byte from a streaming response.
+     *
+     * @param StreamingResponseInterface $response Open HTTP response providing incremental bytes.
+     */
+    public function read(StreamingResponseInterface $response): string
     {
         $body = '';
         foreach ($response->chunks() as $chunk) {
@@ -172,6 +211,14 @@ final class Api
         return $body;
     }
 
+    /**
+     * Report warnings through the configured handler or the default logger.
+     *
+     * @param stdClass $payload Decoded payload that may contain warnings.
+     * @param string $method HTTP request method.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param string $requestId Request ID from the response header, if present.
+     */
     public function warnings(stdClass $payload, string $method, string $path, string $requestId): void
     {
         $handler = $this->options->warnings;
@@ -198,14 +245,27 @@ final class Api
         }
     }
 
+    /**
+     * Combine the call’s cancellation signal with its effective SDK deadline.
+     *
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     private function context(?RequestOptions $options): RequestContext
     {
         return new RequestContext($options->timeoutMs ?? $this->options->timeoutMs, $options?->cancellation);
     }
 
     /**
-     * @param array<string, scalar|list<scalar>|null> $query
-     * @param list<string> $betas
+     * Build an authenticated PSR-7 request for Exa.
+     *
+     * @param RequestContext $context Deadline and cancellation signal for the request.
+     * @param string $method HTTP request method.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param stdClass|null $body JSON object to send with the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param array<string, scalar|list<scalar>|null> $query Endpoint query parameters before request overrides.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
+     * @param ResponseMode $mode Whether to request a buffered response or an event stream.
      */
     private function request(
         RequestContext $context,
@@ -262,7 +322,11 @@ final class Api
     }
 
     /**
-     * @param list<string> $betas
+     * Merge configured headers with authentication and beta opt-ins.
+     *
+     * @param RequestContext $context Deadline and cancellation signal for the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
      * @return array<string, string|null>
      */
     private function headers(RequestContext $context, ?RequestOptions $options, array $betas): array
@@ -287,8 +351,10 @@ final class Api
     }
 
     /**
-     * @param array<string, scalar|list<scalar>|null> $query
-     * @param array<string, scalar|list<scalar>|null> $overrides
+     * Apply query overrides and encode the resulting parameters.
+     *
+     * @param array<string, scalar|list<scalar>|null> $query Endpoint query parameters before request overrides.
+     * @param array<string, scalar|list<scalar>|null> $overrides Caller-supplied values that replace or remove endpoint parameters.
      */
     private function query(array $query, array $overrides): string
     {
@@ -313,6 +379,11 @@ final class Api
         return $pairs === [] ? '' : '?' . implode('&', $pairs);
     }
 
+    /**
+     * Reject an empty API key or characters unsuitable for an HTTP header.
+     *
+     * @param string $key API key to include in the authentication header.
+     */
     private function validateKey(#[SensitiveParameter] string $key): void
     {
         if (preg_match('/^[!-~]+$/D', $key) !== 1) {
@@ -322,6 +393,13 @@ final class Api
         }
     }
 
+    /**
+     * Raise an API exception for an unsuccessful HTTP response.
+     *
+     * @param int $status HTTP response status code.
+     * @param string $body Response error body, when available.
+     * @param string $requestId Exa request identifier, when available.
+     */
     private function checkStatus(int $status, string $body, string $requestId): void
     {
         if ($status >= 200 && $status < 300) {

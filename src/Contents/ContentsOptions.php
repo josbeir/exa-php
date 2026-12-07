@@ -8,10 +8,14 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** Options for extracting content from a page. */
+/**
+ * Options for extracting content from a page.
+ */
 readonly class ContentsOptions implements JsonSerializable
 {
     /**
+     * Choose which page contents Exa returns and when it recrawls.
+     *
      * @param bool|stdClass|null $text Text extraction, optionally with a maxCharacters setting.
      * @param bool|stdClass|null $highlights Query-relevant highlights, optionally with extraction settings.
      * @param bool|stdClass|null $summary Summary extraction, optionally with query and schema.
@@ -38,7 +42,9 @@ readonly class ContentsOptions implements JsonSerializable
         public ?stdClass $extras = null,
     ) {}
 
-    /** Convert the specified options to Exa’s wire format. */
+    /**
+     * Convert the specified options to Exa’s wire format.
+     */
     public function jsonSerialize(): stdClass
     {
         return Wire::present(get_object_vars($this));

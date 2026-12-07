@@ -11,10 +11,21 @@ use JsonSerializable;
 use stdClass;
 use Throwable;
 
-/** An executable Exa tool with a model-facing definition. */
+/**
+ * An executable Exa tool with a model-facing definition.
+ */
 readonly class Tool implements JsonSerializable
 {
-    /** @param Closure(stdClass): SearchResponse $execution */
+    /**
+     * Define an executable tool for a model provider.
+     *
+     * @param string $name Function name presented to the model.
+     * @param string $description Instructions explaining when to use the tool.
+     * @param stdClass $jsonSchema JSON Schema for the model’s arguments.
+     * @param Closure(stdClass): SearchResponse $execution Callback that validates arguments and calls Exa.
+     * @param bool $search Whether to include Search notices and use the Search empty-result message.
+     * @param ToolFormat $format Provider format used when serializing the definition.
+     */
     public function __construct(
         public string $name,
         public string $description,
@@ -24,13 +35,20 @@ readonly class Tool implements JsonSerializable
         private ToolFormat $format = ToolFormat::Neutral,
     ) {}
 
-    /** @internal Reuse the same executable tool with a provider's definition. */
+    /**
+     * Reuse the same executable tool with a provider's definition.
+     *
+     * @internal
+     * @param ToolFormat $format Provider format for the resulting tool definition.
+     */
     public function for(ToolFormat $format): self
     {
         return new self($this->name, $this->description, $this->jsonSchema, $this->execution, $this->search, $format);
     }
 
-    /** Return the definition to send to the provider. */
+    /**
+     * Return the definition to send to the provider.
+     */
     public function jsonSerialize(): stdClass
     {
         $base = ['name' => $this->name, 'description' => $this->description];
@@ -49,7 +67,11 @@ readonly class Tool implements JsonSerializable
         };
     }
 
-    /** Validate and execute a tool call, returning the full Exa response. */
+    /**
+     * Validate and execute a tool call, returning the full Exa response.
+     *
+     * @param mixed $args Provider-supplied arguments as a decoded object or associative array.
+     */
     public function execute(mixed $args): SearchResponse
     {
         $object = self::object($args) ?? throw new InvalidArgumentException('Tool arguments must be a JSON object.');
@@ -57,7 +79,11 @@ readonly class Tool implements JsonSerializable
         return ($this->execution)($object);
     }
 
-    /** Format source text and metadata for a model. */
+    /**
+     * Format source text and metadata for a model.
+     *
+     * @param SearchResponse $response Exa response whose results and notices become model-facing text.
+     */
     public function format(SearchResponse $response): string
     {
         $results = [];
@@ -97,7 +123,11 @@ readonly class Tool implements JsonSerializable
         return $notes === [] ? $text : implode("\n", $notes) . "\n\n" . $text;
     }
 
-    /** Execute and format a tool call, including an error message on failure. */
+    /**
+     * Execute and format a tool call, including an error message on failure.
+     *
+     * @param mixed $args Provider-supplied arguments as a decoded object or associative array.
+     */
     public function run(mixed $args): string
     {
         try {
@@ -108,7 +138,10 @@ readonly class Tool implements JsonSerializable
     }
 
     /**
-     * @internal Normalize a provider's list of records.
+     * Normalize a provider's list of records.
+     *
+     * @internal
+     * @param mixed $value Decoded provider list to normalize.
      * @return list<stdClass>
      */
     public static function records(mixed $value): array
@@ -123,7 +156,12 @@ readonly class Tool implements JsonSerializable
         ));
     }
 
-    /** @internal Accept JSON-decoded records and PHP associative records. */
+    /**
+     * Accept JSON-decoded records and PHP associative records.
+     *
+     * @internal
+     * @param mixed $value Decoded provider value or associative array.
+     */
     public static function object(mixed $value): ?stdClass
     {
         return match (true) {

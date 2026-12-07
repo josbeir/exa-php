@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Exa\Search;
 
-/** Common search modes. */
+/**
+ * Common search modes.
+ */
 enum SearchType: string
 {
     case Auto = 'auto';

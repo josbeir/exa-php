@@ -8,10 +8,23 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** Status and data for an Agent Monitor backtest. */
+/**
+ * Status and data for an Agent Monitor backtest.
+ */
 readonly class Backtest implements JsonSerializable
 {
-    /** @param list<stdClass> $data Results from a completed backtest. */
+    /**
+     * Represent a backtest and any available results.
+     *
+     * @param string $id Backtest identifier.
+     * @param string $status Current state returned by Exa.
+     * @param string|null $startTime Start of the historical news window, when returned.
+     * @param string|null $endTime End of the historical news window, when returned.
+     * @param string|null $expiresAt Time after which Exa may remove the backtest.
+     * @param string|null $error Failure message, when available.
+     * @param list<stdClass> $data Results from a completed backtest.
+     * @param stdClass $raw Original response object retained for serialization.
+     */
     public function __construct(
         public string $id,
         public string $status,
@@ -23,7 +36,12 @@ readonly class Backtest implements JsonSerializable
         private stdClass $raw,
     ) {}
 
-    /** @internal Decode the typed fields and retain the full server representation. */
+    /**
+     * Decode the typed fields and retain the full server representation.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
         return new self(
@@ -38,7 +56,9 @@ readonly class Backtest implements JsonSerializable
         );
     }
 
-    /** Return the full server representation, including additional fields. */
+    /**
+     * Return the full server representation, including additional fields.
+     */
     public function jsonSerialize(): stdClass
     {
         return clone $this->raw;

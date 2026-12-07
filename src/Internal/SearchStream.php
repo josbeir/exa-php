@@ -11,16 +11,26 @@ use Exa\Search\SearchResponse;
 use Exa\Search\SearchResult;
 use Exa\Transport\RequestOptions;
 use Exa\Transport\Stream;
-use Exa\Transport\StreamingResponse;
+use Exa\Transport\StreamingResponseInterface;
 use Generator;
 use JsonException;
 use stdClass;
 
-/** @internal Shared Search and Answer streaming behavior. */
+/**
+ * Shared Search and Answer streaming behavior.
+ *
+ * @internal
+ */
 final class SearchStream
 {
     /**
-     * @param list<string> $betas
+     * Build the lazy stream for Search or Answer.
+     *
+     * @param Api $api Shared Exa request transport.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param stdClass $body JSON object to send with the request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @param list<string> $betas Beta feature identifiers to send with this request.
      * @return Stream<SearchChunk>
      */
     public static function open(
@@ -31,13 +41,20 @@ final class SearchStream
         array $betas = [],
     ): Stream {
         return new Stream(
-            static fn(): StreamingResponse => $api->open($path, $body, $options, $betas),
-            static fn(StreamingResponse $response): Generator => self::read($api, $path, $response),
+            static fn(): StreamingResponseInterface => $api->open($path, $body, $options, $betas),
+            static fn(StreamingResponseInterface $response): Generator => self::read($api, $path, $response),
         );
     }
 
-    /** @return Generator<int, SearchChunk> */
-    private static function read(Api $api, string $path, StreamingResponse $response): Generator
+    /**
+     * Read the response and yield decoded Search or Answer updates.
+     *
+     * @param Api $api Shared Exa request transport.
+     * @param string $path Relative endpoint path on the configured Exa API host.
+     * @param StreamingResponseInterface $response Open Search or Answer response.
+     * @return Generator<int, SearchChunk>
+     */
+    private static function read(Api $api, string $path, StreamingResponseInterface $response): Generator
     {
         $id = $response->headerLine('x-request-id');
         $contentType = strtolower($response->headerLine('content-type'));
@@ -84,7 +101,12 @@ final class SearchStream
         }
     }
 
-    /** @return Generator<int, SearchChunk> */
+    /**
+     * Map one response payload to public streaming chunks.
+     *
+     * @param stdClass $payload Decoded event or buffered JSON response.
+     * @return Generator<int, SearchChunk>
+     */
     private static function chunks(stdClass $payload): Generator
     {
         $choices = Wire::objects($payload->choices ?? null);
@@ -98,7 +120,9 @@ final class SearchStream
         $warnings = Wire::objects($payload->warnings ?? null);
         $decisions = SearchResponse::normalizeDecisions($payload->decisions ?? null);
         $output = Wire::object($payload->output ?? null);
-        /** @var mixed $searchTime */
+        /**
+         * @var mixed $searchTime
+         */
         $searchTime = $payload->searchTime ?? null;
         $notices = Wire::objects($payload->notices ?? null);
         if (
@@ -135,7 +159,13 @@ final class SearchStream
         }
     }
 
-    /** @throws ExaException For an error reported inside an HTTP success stream. */
+    /**
+     * Raise an exception for an error reported inside a successful HTTP stream.
+     *
+     * @param stdClass $payload Decoded event to inspect for an error.
+     * @param string $id Fallback request ID from the HTTP response.
+     * @throws ExaException For an error reported inside an HTTP success stream.
+     */
     private static function throwIfError(stdClass $payload, string $id): void
     {
         $event = match (true) {
@@ -148,7 +178,9 @@ final class SearchStream
         }
 
         $error = Wire::object($event->error ?? null);
-        /** @var mixed $code */
+        /**
+         * @var mixed $code
+         */
         $code = $error->code ?? null;
         throw new ExaException(
             Wire::string($error->message ?? null) ?? 'Exa reported a stream error.',

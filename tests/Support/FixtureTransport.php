@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Exa\Tests\Support;
 
 use Exa\Transport\RequestContext;
-use Exa\Transport\StreamingResponse;
-use Exa\Transport\StreamingTransport;
+use Exa\Transport\StreamingResponseInterface;
+use Exa\Transport\StreamingTransportInterface;
 use Psr\Http\Message\RequestInterface;
 
-final class FixtureTransport implements StreamingTransport, StreamingResponse
+final class FixtureTransport implements StreamingTransportInterface, StreamingResponseInterface
 {
     public ?RequestInterface $request = null;
 
@@ -17,14 +17,16 @@ final class FixtureTransport implements StreamingTransport, StreamingResponse
 
     public int $chunkCount = 0;
 
-    /** @param list<string> $bytes */
+    /**
+     * @param list<string> $bytes
+     */
     public function __construct(
         private readonly array $bytes,
         private readonly int $status = 200,
         private readonly string $contentType = 'text/event-stream',
     ) {}
 
-    public function open(RequestInterface $request, RequestContext $context): StreamingResponse
+    public function open(RequestInterface $request, RequestContext $context): StreamingResponseInterface
     {
         $this->request = $request;
         $context->check();
@@ -42,7 +44,9 @@ final class FixtureTransport implements StreamingTransport, StreamingResponse
         return strtolower($name) === 'content-type' ? $this->contentType : 'stream-id';
     }
 
-    /** @return iterable<string> */
+    /**
+     * @return iterable<string>
+     */
     public function chunks(): iterable
     {
         foreach ($this->bytes as $chunk) {

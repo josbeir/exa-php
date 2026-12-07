@@ -4,7 +4,7 @@ Use streaming to display partial text or Agent progress as Exa sends it. Streami
 
 ## Configure a streaming transport
 
-Use `PsrStreamingTransport` with a callback that returns a live PSR-7 response. The callback configures streaming and network timeouts in the HTTP client. Use a custom `StreamingTransport` when you need your runtime to interrupt idle network reads. [Transport contract](transport.md#use-a-custom-streaming-adapter)
+Use `PsrStreamingTransport` with a callback that returns a live PSR-7 response. The callback configures streaming and network timeouts in the HTTP client. Use a custom `StreamingTransportInterface` when you need your runtime to interrupt idle network reads. [Transport contract](transport.md#use-a-custom-streaming-adapter)
 
 ::: code-group
 

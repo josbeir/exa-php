@@ -10,12 +10,19 @@ use Exa\Exception\TimeoutException;
 use Exa\Transport\Cancellation;
 use Exa\Transport\RequestOptions;
 
-/** @internal Polls a resource with a monotonic deadline. */
+/**
+ * Polls a resource with a monotonic deadline.
+ *
+ * @internal
+ */
 final readonly class Poller
 {
     /**
+     * Configure the monotonic clock and wait strategy for polling.
+     *
      * @param Closure(): float|null $clock Monotonic time in milliseconds.
      * @param Closure(int): void|null $sleep A sleep duration in milliseconds.
+     * @param int|null $defaultTimeoutMs Default per-request SDK deadline in milliseconds.
      */
     public function __construct(
         private ?Closure $clock = null,
@@ -24,9 +31,13 @@ final readonly class Poller
     ) {}
 
     /**
+     * Poll until the resource reaches a terminal state or the deadline elapses.
+     *
      * @template T
-     * @param Closure(?RequestOptions): T $fetch
-     * @param Closure(T): bool $terminal
+     * @param Closure(?RequestOptions): T $fetch Callback that retrieves the current resource.
+     * @param Closure(T): bool $terminal Predicate for a terminal state.
+     * @param WaitOptions $wait Polling interval and overall SDK deadline.
+     * @param RequestOptions|null $request Overrides for this API request.
      * @return T
      */
     public function until(Closure $fetch, Closure $terminal, WaitOptions $wait, ?RequestOptions $request): mixed
@@ -64,7 +75,13 @@ final readonly class Poller
         } while (true);
     }
 
-    /** @param Closure(): float $now */
+    /**
+     * Check cancellation and calculate the remaining polling budget.
+     *
+     * @param float $deadline Monotonic polling deadline in milliseconds.
+     * @param Closure(): float $now Current monotonic time provider.
+     * @param Cancellation|null $cancellation Cancellation signal shared with the caller.
+     */
     private function remaining(float $deadline, Closure $now, ?Cancellation $cancellation): float
     {
         $cancellation?->throwIfCancelled();

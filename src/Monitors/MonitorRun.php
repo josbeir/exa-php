@@ -8,9 +8,23 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** An execution of a Search Monitor. */
+/**
+ * An execution of a Search Monitor.
+ */
 readonly class MonitorRun implements JsonSerializable
 {
+    /**
+     * Represent a Search Monitor run and any available output.
+     *
+     * @param string $id Monitor run identifier.
+     * @param string|null $monitorId ID of the owning Search Monitor, when returned.
+     * @param string $status Current state returned by Exa.
+     * @param stdClass|null $output Search output and synthesis, when available.
+     * @param string|null $failReason Failure reason, when available.
+     * @param string|null $createdAt Run creation timestamp.
+     * @param string|null $completedAt Run completion timestamp.
+     * @param stdClass $raw Original response object retained for serialization.
+     */
     public function __construct(
         public string $id,
         public ?string $monitorId,
@@ -22,7 +36,12 @@ readonly class MonitorRun implements JsonSerializable
         private stdClass $raw,
     ) {}
 
-    /** @internal Decode the typed fields and retain the full server representation. */
+    /**
+     * Decode the typed fields and retain the full server representation.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
         return new self(
@@ -37,7 +56,9 @@ readonly class MonitorRun implements JsonSerializable
         );
     }
 
-    /** Return the full server representation, including additional fields. */
+    /**
+     * Return the full server representation, including additional fields.
+     */
     public function jsonSerialize(): stdClass
     {
         return clone $this->raw;
