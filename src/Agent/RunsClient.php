@@ -226,11 +226,6 @@ class RunsClient
         }
     }
 
-    /**
-     * Build the path for an individual Agent run.
-     *
-     * @param string $id Run ID to encode as a URL segment.
-     */
     private function path(string $id): string
     {
         return '/agent/runs/' . rawurlencode($id);

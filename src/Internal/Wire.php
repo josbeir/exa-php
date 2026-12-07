@@ -27,8 +27,6 @@ final class Wire
 
     /**
      * Decode JSON while preserving large integers as strings.
-     *
-     * @param string $body JSON text to decode.
      */
     public static function decode(string $body): mixed
     {
@@ -59,11 +57,6 @@ final class Wire
         return $value;
     }
 
-    /**
-     * Read a string from a decoded JSON value when its type matches.
-     *
-     * @param mixed $value Decoded JSON value to inspect.
-     */
     public static function string(mixed $value): ?string
     {
         return is_string($value) ? $value : null;
@@ -82,11 +75,6 @@ final class Wire
         );
     }
 
-    /**
-     * Read a JSON object from a decoded value when its type matches.
-     *
-     * @param mixed $value Decoded JSON value to inspect.
-     */
     public static function object(mixed $value): ?stdClass
     {
         return $value instanceof stdClass ? $value : null;
@@ -95,7 +83,6 @@ final class Wire
     /**
      * Collect the object entries in a decoded list.
      *
-     * @param mixed $value Decoded JSON value to inspect.
      * @return list<stdClass>
      */
     public static function objects(mixed $value): array
@@ -130,7 +117,6 @@ final class Wire
     /**
      * Collect the string entries in a decoded list.
      *
-     * @param mixed $value Decoded JSON value to inspect.
      * @return list<string>
      */
     public static function strings(mixed $value): array

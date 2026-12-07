@@ -91,11 +91,6 @@ class MonitorsClient
         return new TriggerResponse(($response->triggered ?? false) === true);
     }
 
-    /**
-     * Build the path for an individual Search Monitor.
-     *
-     * @param string $id ID of the Search Monitor.
-     */
     private function path(string $id): string
     {
         return '/monitors/' . rawurlencode($id);

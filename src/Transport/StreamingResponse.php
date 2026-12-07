@@ -9,9 +9,6 @@ namespace Exa\Transport;
  */
 interface StreamingResponse
 {
-    /**
-     * Return the HTTP status code.
-     */
     public function statusCode(): int;
 
     /**

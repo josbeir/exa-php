@@ -28,9 +28,6 @@ final readonly class PsrStreamingResponse implements StreamingResponse
         private RequestContext $context,
     ) {}
 
-    /**
-     * Return the HTTP status code of the open response.
-     */
     public function statusCode(): int
     {
         return $this->response->getStatusCode();
