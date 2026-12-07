@@ -9,6 +9,7 @@
 ## Directories and namespaces
 
 - Map `Exa\` to `src/` and `Exa\Tests\` to `tests/` through Composer PSR-4 autoloading. Register the test namespace under `autoload-dev`. Match namespace segments and class names to directory and file casing.
+- Prefix new abstract classes with `Abstract` and give new interfaces and traits the `Interface` and `Trait` suffixes. [PHP-FIG naming conventions](https://www.php-fig.org/bylaws/psr-naming-conventions/)
 - Group source by feature. Keep each feature’s client, options, results, and resource classes together. Give Search Monitors their own `Monitors` namespace and put Agent Monitors under `Agent\Monitors`. Keep the main `Exa` client at the namespace root.
 - Put HTTP integration code under `Transport`. Keep provider-specific tool code under `Tools\OpenAI` or `Tools\Anthropic`. Add other subnamespaces when they identify a distinct responsibility with related files.
 - Mirror source feature namespaces within each test suite. For example, `src/Agent/RunsClient.php` can have a contract test at `tests/Contract/Agent/RunsClientTest.php`.
