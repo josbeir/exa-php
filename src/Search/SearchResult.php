@@ -8,12 +8,25 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** A source returned by Search, Contents, or Answer. */
+/**
+ * A source returned by Search, Contents, or Answer.
+ */
 readonly class SearchResult implements JsonSerializable
 {
     /**
-     * @param list<string> $highlights
-     * @param list<SearchResult> $subpages
+     * Represent a page returned or cited by Exa.
+     *
+     * @param string $url URL of the source.
+     * @param string|null $title Page title, when available.
+     * @param string|null $id Document ID that can be used with Contents.
+     * @param string|null $publishedDate Estimated publication timestamp, when available.
+     * @param string|null $author Source author, when available.
+     * @param string|null $text Extracted page text, when requested.
+     * @param list<string> $highlights Query-relevant passages, in response order.
+     * @param string|null $summary Generated page summary, when requested.
+     * @param list<SearchResult> $subpages Additional pages extracted from this source.
+     * @param stdClass|null $extras Additional extraction fields, when returned.
+     * @param stdClass|null $raw Original response object retained for serialization.
      */
     public function __construct(
         public string $url,
@@ -29,7 +42,12 @@ readonly class SearchResult implements JsonSerializable
         private ?stdClass $raw = null,
     ) {}
 
-    /** @internal Decode a source while retaining its full server representation. */
+    /**
+     * Decode a source while retaining its full server representation.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
         return new self(
@@ -47,7 +65,9 @@ readonly class SearchResult implements JsonSerializable
         );
     }
 
-    /** Return the full result, including fields added by the server. */
+    /**
+     * Return the full result, including fields added by the server.
+     */
     public function jsonSerialize(): stdClass
     {
         if ($this->raw instanceof stdClass) {

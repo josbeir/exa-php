@@ -17,7 +17,9 @@ final class FixtureTransport implements StreamingTransport, StreamingResponse
 
     public int $chunkCount = 0;
 
-    /** @param list<string> $bytes */
+    /**
+     * @param list<string> $bytes
+     */
     public function __construct(
         private readonly array $bytes,
         private readonly int $status = 200,
@@ -42,7 +44,9 @@ final class FixtureTransport implements StreamingTransport, StreamingResponse
         return strtolower($name) === 'content-type' ? $this->contentType : 'stream-id';
     }
 
-    /** @return iterable<string> */
+    /**
+     * @return iterable<string>
+     */
     public function chunks(): iterable
     {
         foreach ($this->bytes as $chunk) {

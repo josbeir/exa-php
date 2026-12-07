@@ -9,10 +9,14 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** Options for Exa web search. */
+/**
+ * Options for Exa web search.
+ */
 readonly class SearchOptions implements JsonSerializable
 {
     /**
+     * Configure retrieval, extraction, and synthesis for a Search request.
+     *
      * @param SearchType|string|null $type Search mode. Strings allow API modes added after this SDK release.
      * @param ContentsOptions|false|null $contents Content settings. Omit for default text, or pass false to opt out.
      * @param ?int $numResults Maximum number of results.
@@ -53,7 +57,12 @@ readonly class SearchOptions implements JsonSerializable
         public array $betas = [],
     ) {}
 
-    /** @internal Apply the tool's extraction and search defaults. */
+    /**
+     * Apply the tool's extraction and search defaults.
+     *
+     * @internal
+     * @param string|null $objective How the model will use the search results.
+     */
     public function forTool(?string $objective): self
     {
         return new self(
@@ -78,7 +87,9 @@ readonly class SearchOptions implements JsonSerializable
         );
     }
 
-    /** Convert the specified options to Exa’s wire format. */
+    /**
+     * Convert the specified options to Exa’s wire format.
+     */
     public function jsonSerialize(): stdClass
     {
         $values = get_object_vars($this);

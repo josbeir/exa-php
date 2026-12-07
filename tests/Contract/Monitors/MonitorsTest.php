@@ -47,11 +47,15 @@ final class MonitorsTest extends TestCase
         );
         self::assertSame('POST', $http->last()->getMethod());
         self::assertSame('/monitors', $http->last()->getUri()->getPath());
-        /** @var mixed $search */
+        /**
+         * @var mixed $search
+         */
         $search = $http->json()->search;
         self::assertInstanceOf(stdClass::class, $search);
         self::assertSame('updates', $search->query);
-        /** @var mixed $trigger */
+        /**
+         * @var mixed $trigger
+         */
         $trigger = $http->json()->trigger;
         self::assertInstanceOf(stdClass::class, $trigger);
         self::assertSame('1d', $trigger->period);
@@ -90,7 +94,9 @@ final class MonitorsTest extends TestCase
         self::assertSame('retry-token', $http->last()->getHeaderLine('Idempotency-Key'));
         self::assertSame('agent-monitors-2026-08-04', $http->last()->getHeaderLine('Exa-Beta'));
         self::assertSame('/agent/monitors', $http->last()->getUri()->getPath());
-        /** @var mixed $entities */
+        /**
+         * @var mixed $entities
+         */
         $entities = $http->json()->entities;
         self::assertIsArray($entities);
         self::assertInstanceOf(stdClass::class, $entities[0] ?? null);

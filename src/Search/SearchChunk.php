@@ -6,10 +6,14 @@ namespace Exa\Search;
 
 use stdClass;
 
-/** An incremental Search or Answer update with text, sources, or request metadata. */
+/**
+ * An incremental Search or Answer update with text, sources, or request metadata.
+ */
 readonly class SearchChunk
 {
     /**
+     * Represent an update from a Search or Answer stream.
+     *
      * @param string|null $content A fragment of synthesized text.
      * @param list<SearchResult> $citations Sources cited by the synthesis.
      * @param list<stdClass> $warnings Warnings about the request.

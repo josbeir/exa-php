@@ -6,9 +6,16 @@ namespace Exa\Agent\Monitors;
 
 use Exa\Exception\ExaException;
 
-/** A create-and-wait operation ended with a failed backtest. */
+/**
+ * A create-and-wait operation ended with a failed backtest.
+ */
 class BacktestFailedException extends ExaException
 {
+    /**
+     * Create an exception with the failed backtest.
+     *
+     * @param Backtest $backtest Failed backtest returned by Exa.
+     */
     public function __construct(
         public readonly Backtest $backtest,
     ) {

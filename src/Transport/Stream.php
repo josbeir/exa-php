@@ -24,16 +24,23 @@ final class Stream implements IteratorAggregate
     private bool $closed = false;
 
     /**
+     * Create a lazy stream that acquires its response on first iteration.
+     *
      * @internal
-     * @param Closure(): StreamingResponse $open
-     * @param Closure(StreamingResponse): iterable<T> $read
+     * @param Closure(): StreamingResponse $open Callback that opens the live HTTP response.
+     * @param Closure(StreamingResponse): iterable<T> $read Callback that decodes the response into items.
      */
     public function __construct(
         private readonly Closure $open,
         private readonly Closure $read,
     ) {}
 
-    /** @return Generator<int, T, mixed, void> */
+    /**
+     * Open the response and iterate over its decoded items once.
+     *
+     * @return Generator<int, T, mixed, void>
+     * @throws LogicException If the stream is closed or iteration has already started.
+     */
     public function getIterator(): Generator
     {
         if ($this->started || $this->closed) {
@@ -52,7 +59,12 @@ final class Stream implements IteratorAggregate
         }
     }
 
-    /** @return Generator<int, T> */
+    /**
+     * Yield decoded items until the consumer closes the stream.
+     *
+     * @param StreamingResponse $response Open HTTP response providing incremental bytes.
+     * @return Generator<int, T>
+     */
     private function items(StreamingResponse $response): Generator
     {
         foreach (($this->read)($response) as $item) {
@@ -67,12 +79,17 @@ final class Stream implements IteratorAggregate
         }
     }
 
+    /**
+     * Check whether a consumer closed the stream while iteration was suspended.
+     */
     private function isClosed(): bool
     {
         return $this->closed;
     }
 
-    /** Stop reading and release the underlying connection. */
+    /**
+     * Stop reading and release the underlying connection.
+     */
     public function close(): void
     {
         $this->closed = true;

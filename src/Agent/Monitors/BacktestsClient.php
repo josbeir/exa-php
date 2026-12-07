@@ -9,16 +9,29 @@ use Exa\Internal\Api;
 use Exa\Internal\Poller;
 use Exa\Transport\RequestOptions;
 
-/** Start and inspect one-shot Agent Monitor backtests. */
+/**
+ * Start and inspect one-shot Agent Monitor backtests.
+ */
 class BacktestsClient
 {
-    /** @internal */
+    /**
+     * Initialize the Agent Monitor backtest client.
+     *
+     * @internal
+     * @param Api $api Shared Exa request transport.
+     * @param Poller $poller Polling implementation used to wait for terminal states.
+     */
     public function __construct(
         private readonly Api $api,
         private readonly Poller $poller,
     ) {}
 
-    /** Start a backtest. */
+    /**
+     * Start a backtest.
+     *
+     * @param CreateBacktest $params Entities, fields, and historical window to backtest.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function create(CreateBacktest $params, ?RequestOptions $options = null): Backtest
     {
         return Backtest::fromWire($this->api->json(
@@ -30,7 +43,12 @@ class BacktestsClient
         ));
     }
 
-    /** Get the status and results of a backtest. */
+    /**
+     * Get the status and results of a backtest.
+     *
+     * @param string $id ID of the backtest.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function get(string $id, ?RequestOptions $options = null): Backtest
     {
         return Backtest::fromWire($this->api->json(
@@ -41,7 +59,13 @@ class BacktestsClient
         ));
     }
 
-    /** Wait until the backtest leaves the running state. */
+    /**
+     * Wait until the backtest leaves the running state.
+     *
+     * @param string $id ID of the backtest.
+     * @param WaitOptions|null $wait Polling settings. The default interval is two seconds.
+     * @param RequestOptions|null $options Overrides used on each status request.
+     */
     public function pollUntilFinished(string $id, ?WaitOptions $wait = null, ?RequestOptions $options = null): Backtest
     {
         return $this->poller->until(
@@ -55,6 +79,9 @@ class BacktestsClient
     /**
      * Start a backtest and wait for its results.
      *
+     * @param CreateBacktest $params Entities, fields, and historical window to backtest.
+     * @param WaitOptions|null $wait Polling settings. The default interval is two seconds.
+     * @param RequestOptions|null $options Overrides for creation and the subsequent status requests.
      * @throws BacktestFailedException When the backtest fails.
      */
     public function createAndWait(

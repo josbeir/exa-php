@@ -13,16 +13,33 @@ use Exa\PageOptions;
 use Exa\Transport\RequestOptions;
 use Generator;
 
-/** Manage beta Agent Monitors. */
+/**
+ * Manage beta Agent Monitors.
+ */
 class MonitorsClient
 {
+    /**
+     * Add tracked entities and read their current field values.
+     */
     public readonly EntitiesClient $entities;
 
+    /**
+     * Read changes to tracked fields.
+     */
     public readonly ChangesClient $changes;
 
+    /**
+     * Run field extraction over a historical data window.
+     */
     public readonly BacktestsClient $backtests;
 
-    /** @internal */
+    /**
+     * Initialize the Agent Monitor client and its subresources.
+     *
+     * @internal
+     * @param Api $api Shared Exa request transport.
+     * @param Poller $poller Polling implementation used to wait for terminal states.
+     */
     public function __construct(
         private readonly Api $api,
         Poller $poller,
@@ -32,7 +49,13 @@ class MonitorsClient
         $this->backtests = new BacktestsClient($api, $poller);
     }
 
-    /** Create an Agent Monitor and start its initial refresh. */
+    /**
+     * Create an Agent Monitor and start its initial refresh.
+     *
+     * @param CreateMonitor $params Cadence, entities, and fields for the new monitor.
+     * @param string|null $idempotencyKey Optional key to reuse when retrying the same creation request.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function create(
         CreateMonitor $params,
         ?string $idempotencyKey = null,
@@ -57,7 +80,12 @@ class MonitorsClient
         ));
     }
 
-    /** Get the monitor and its progress. */
+    /**
+     * Get the monitor and its progress.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function get(string $monitorId, ?RequestOptions $options = null): Monitor
     {
         return Monitor::fromWire($this->api->json(
@@ -68,7 +96,12 @@ class MonitorsClient
         ));
     }
 
-    /** Delete an Agent Monitor. */
+    /**
+     * Delete an Agent Monitor.
+     *
+     * @param string $monitorId ID of the monitor.
+     * @param RequestOptions|null $options Overrides for this API request.
+     */
     public function delete(string $monitorId, ?RequestOptions $options = null): DeletedResource
     {
         return DeletedResource::fromWire($this->api->json(
@@ -79,7 +112,13 @@ class MonitorsClient
         ));
     }
 
-    /** @return Page<Monitor> One page of results. */
+    /**
+     * List one page of Agent Monitors.
+     *
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Page<Monitor>
+     */
     public function list(?PageOptions $page = null, ?RequestOptions $options = null): Page
     {
         return Pagination::page(
@@ -94,13 +133,25 @@ class MonitorsClient
         );
     }
 
-    /** @return Generator<int, Monitor> Items across all pages. */
+    /**
+     * Iterate over Agent Monitors, fetching more pages as needed.
+     *
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return Generator<int, Monitor>
+     */
     public function listAll(?PageOptions $page = null, ?RequestOptions $options = null): Generator
     {
         yield from Pagination::all(fn(?RequestOptions $request): Page => $this->list($page, $request), $page, $options);
     }
 
-    /** @return list<Monitor> All items collected into one list. */
+    /**
+     * Collect Agent Monitors across all pages.
+     *
+     * @param PageOptions|null $page Starting cursor, page size, and any filters supported by this endpoint.
+     * @param RequestOptions|null $options Overrides for this API request.
+     * @return list<Monitor>
+     */
     public function getAll(?PageOptions $page = null, ?RequestOptions $options = null): array
     {
         return iterator_to_array($this->listAll($page, $options), preserve_keys: false);

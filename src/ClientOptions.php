@@ -11,10 +11,15 @@ use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use stdClass;
 
-/** Optional settings for the client and its transport. */
+/**
+ * Optional settings for the client and its transport.
+ */
 readonly class ClientOptions
 {
     /**
+     * Configure the HTTP transport and SDK defaults.
+     *
+     * @param string $baseUrl Base URL for Exa requests. Defaults to the production API.
      * @param int|null $timeoutMs Default SDK deadline in milliseconds. Configure in-flight timeouts in your HTTP client.
      * @param ClientInterface|null $httpClient PSR-18 client for buffered requests. The SDK discovers an installed client when omitted.
      * @param StreamingTransport|null $streamingTransport Adapter for opening a live response when using streaming methods.

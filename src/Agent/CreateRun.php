@@ -8,10 +8,14 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** Parameters for starting an Agent run. */
+/**
+ * Parameters for starting an Agent run.
+ */
 readonly class CreateRun implements JsonSerializable
 {
     /**
+     * Configure a research, list-building, or enrichment run.
+     *
      * @param string $query Research task for the Agent.
      * @param ?string $systemPrompt Instructions for the Agent.
      * @param ?stdClass $input Inputs and exclusions for the run.
@@ -38,7 +42,9 @@ readonly class CreateRun implements JsonSerializable
         public array $betas = [],
     ) {}
 
-    /** Convert the specified options to Exa’s wire format. */
+    /**
+     * Convert the specified options to Exa’s wire format.
+     */
     public function jsonSerialize(): stdClass
     {
         $values = get_object_vars($this);

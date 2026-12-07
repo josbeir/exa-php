@@ -13,10 +13,14 @@ use stdClass;
 
 final class QueueClient implements ClientInterface
 {
-    /** @var list<RequestInterface> */
+    /**
+     * @var list<RequestInterface>
+     */
     public array $requests = [];
 
-    /** @var list<ResponseInterface> */
+    /**
+     * @var list<ResponseInterface>
+     */
     private array $responses = [];
 
     public function enqueue(stdClass|string $body, int $status = 200): self
@@ -46,7 +50,9 @@ final class QueueClient implements ClientInterface
 
     public function json(): stdClass
     {
-        /** @var mixed $value */
+        /**
+         * @var mixed $value
+         */
         $value = json_decode((string) $this->last()->getBody(), flags: JSON_THROW_ON_ERROR);
 
         return $value instanceof stdClass ? $value : throw new LogicException('The request body is not a JSON object.');

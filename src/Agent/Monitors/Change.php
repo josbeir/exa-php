@@ -8,9 +8,20 @@ use Exa\Internal\Wire;
 use JsonSerializable;
 use stdClass;
 
-/** An item in an Agent Monitor change feed. */
+/**
+ * An item in an Agent Monitor change feed.
+ */
 readonly class Change implements JsonSerializable
 {
+    /**
+     * Represent a change to an Agent Monitor field.
+     *
+     * @param string|null $id Change identifier, when returned.
+     * @param string|null $entityId ID of the entity that changed.
+     * @param string|null $field Field affected by the change.
+     * @param int|null $version Monitor version associated with this change.
+     * @param stdClass $raw Original response object retained for serialization.
+     */
     public function __construct(
         public ?string $id,
         public ?string $entityId,
@@ -19,7 +30,12 @@ readonly class Change implements JsonSerializable
         private stdClass $raw,
     ) {}
 
-    /** @internal Decode the typed fields and retain the full server representation. */
+    /**
+     * Decode the typed fields and retain the full server representation.
+     *
+     * @internal
+     * @param stdClass $value Decoded server response to map into the SDK value.
+     */
     public static function fromWire(stdClass $value): self
     {
         return new self(
@@ -31,7 +47,9 @@ readonly class Change implements JsonSerializable
         );
     }
 
-    /** Return the full server representation, including additional fields. */
+    /**
+     * Return the full server representation, including additional fields.
+     */
     public function jsonSerialize(): stdClass
     {
         return clone $this->raw;

@@ -23,7 +23,9 @@ final class SseTest extends TestCase
         self::assertSame([['event' => null, 'id' => null, 'data' => "first\nsecond"]], iterator_to_array($frames));
     }
 
-    /** @return Generator<int, string> */
+    /**
+     * @return Generator<int, string>
+     */
     private function bareCarriageReturnChunks(): Generator
     {
         yield "data: first\r";
